@@ -2,6 +2,8 @@
 
 O objetivo fica sempre visível no canto superior esquerdo. Os avisos breves aparecem numa segunda caixa durante 5 segundos. As instruções para interagir com Dom Pedro e para entrar no quadro ficam nessa mesma caixa enquanto o jogador estiver na situação correspondente. As falas de Dom Pedro e do Desterrado aparecem no painel de diálogo e avançam com Grip; as instruções durante o diálogo e do puzzle e a mensagem de conclusão do puzzle aparecem nos respetivos painéis.
 
+Antes de carregar o museu, a cena `LanguageSelection` apresenta as opções **Português** e **English**. A escolha fica guardada entre sessões. Para testar no teclado, as teclas `1` e `2` escolhem o idioma e `Enter` inicia o museu; em VR, usa os controladores para selecionar os botões.
+
 | Momento                                   | Tipo                    | Texto                                                                                                                                                                        |
 | ----------------------------------------- | ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | No arranque e no lobby                    | Objetivo persistente    | “Encontra D. Pedro e fala com ele.”                                                                                                                                          |
@@ -46,3 +48,5 @@ O objetivo fica sempre visível no canto superior esquerdo. Os avisos breves apa
 O objetivo genérico — “Conclui o desafio desta sala para recuperar a placa perdida.” — só aparece numa sala sem objetivo próprio. Se o jogador tentar usar um portal antes de concluir a sala necessária, aparece “Ainda há uma sala por concluir antes de avançares.”
 
 Controlos VR: **Grip** interage com D. Pedro, Camões, o Desterrado e os quadros; **gatilho** ativa a peça; **B/Y** ou **Menu** abre e fecha o puzzle. Mantém o olhar no quadro para entrar.
+
+As legendas dos áudios da Rota dos Ecos são configuradas nos componentes `StatueController` e `PaintingInteractable`: preencher os campos de legenda em inglês faz o texto aparecer durante o áudio quando **English** está selecionado. Existem também campos em português, caso se pretenda apresentar legendas nesse idioma.

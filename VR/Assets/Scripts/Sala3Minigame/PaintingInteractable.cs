@@ -6,6 +6,8 @@ public class PaintingInteractable : MonoBehaviour
 {
     [Header("Audio")]
     public AudioClip clueAudio;
+    [TextArea(2, 5)] public string clueSubtitlePortuguese;
+    [TextArea(2, 5)] public string clueSubtitleEnglish;
 
     [Header("References")]
     public MinigameManager minigameManager;
@@ -72,7 +74,7 @@ public class PaintingInteractable : MonoBehaviour
             yield break;
         }
 
-        int playbackId = MuseumVoiceAudio.Play(_audio, clueAudio);
+        int playbackId = MuseumVoiceAudio.Play(_audio, clueAudio, clueSubtitlePortuguese, clueSubtitleEnglish);
 
         while (MuseumVoiceAudio.IsPlaying(_audio, playbackId))
             yield return null;

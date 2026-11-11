@@ -12,6 +12,7 @@ namespace MuseumGame
         public Text objectiveText;
         public Text plaqueCounterText;
         public Text statusText;
+        public Text subtitleText;
 
         [Header("VR Placement")]
         public bool keepHudInFrontOfCamera = true;
@@ -32,6 +33,7 @@ namespace MuseumGame
         private Canvas hudCanvas;
         private CanvasGroup hudCanvasGroup;
         private GameObject statusPanelObject;
+        private GameObject subtitlePanelObject;
         private float nextHudRecenterTime;
         private float nextHudHideTime = -1f;
         private float nextStatusHideTime = -1f;
@@ -156,7 +158,9 @@ namespace MuseumGame
             EnsureHudReferences();
 
             if (plaqueCounterText != null)
-                plaqueCounterText.text = $"Progresso: {current}/{total} placas";
+                plaqueCounterText.text = MuseumLanguagePreference.Current == MuseumLanguage.English
+                    ? $"Progress: {current}/{total} plaques"
+                    : $"Progresso: {current}/{total} placas";
 
             ShowHud();
         }
@@ -211,6 +215,24 @@ namespace MuseumGame
             ShowHud();
         }
 
+        public void SetSubtitle(string message)
+        {
+            EnsureHudReferences();
+            if (subtitleText != null)
+                subtitleText.text = message;
+
+            SetSubtitlePanelVisible(!string.IsNullOrWhiteSpace(message));
+        }
+
+        public void ClearSubtitleIfCurrent(string expectedMessage)
+        {
+            if (subtitleText == null || subtitleText.text != expectedMessage)
+                return;
+
+            subtitleText.text = string.Empty;
+            SetSubtitlePanelVisible(false);
+        }
+
         private void EnsureHudReferences()
         {
             Canvas canvas = GetComponentInParent<Canvas>();
@@ -230,6 +252,7 @@ namespace MuseumGame
 
             GameObject objectivePanel = EnsurePanel(canvas.transform, "ObjectivePanel", "HUDPanel");
             GameObject statusPanel = EnsurePanel(canvas.transform, "StatusPanel", null);
+            GameObject subtitlePanel = EnsurePanel(canvas.transform, "SubtitlePanel", null);
 
             if (objectiveText == null)
                 objectiveText = CreateHudText(objectivePanel.transform, "ObjectiveText");
@@ -246,14 +269,26 @@ namespace MuseumGame
             else if (statusText.transform.parent != statusPanel.transform)
                 statusText.transform.SetParent(statusPanel.transform, false);
 
+            if (subtitleText == null)
+                subtitleText = CreateHudText(subtitlePanel.transform, "SubtitleText");
+            else if (subtitleText.transform.parent != subtitlePanel.transform)
+                subtitleText.transform.SetParent(subtitlePanel.transform, false);
+
             StyleObjectivePanel(objectivePanel);
             StyleStatusPanel(statusPanel);
+            StyleSubtitlePanel(subtitlePanel);
             StyleHudText(objectiveText, new Vector2(32f, -18f), new Vector2(460f, 72f), 21, FontStyle.Bold, new Color(0.96f, 0.98f, 1f, 1f));
             StyleHudText(plaqueCounterText, new Vector2(32f, -94f), new Vector2(410f, 34f), 18, FontStyle.Bold, new Color(1f, 0.86f, 0.48f, 1f));
             StyleStatusText(statusText);
+            StyleSubtitleText(subtitleText);
+            FitObjectivePanel(objectivePanel);
+            FitTextPanel(statusText, statusPanel, 588f, 82f, 220f, 26f);
+            FitTextPanel(subtitleText, subtitlePanel, 852f, 104f, 210f, 24f);
             hudCanvas = canvas;
             statusPanelObject = statusPanel;
+            subtitlePanelObject = subtitlePanel;
             SetStatusPanelVisible(statusText != null && !string.IsNullOrWhiteSpace(statusText.text));
+            SetSubtitlePanelVisible(subtitleText != null && !string.IsNullOrWhiteSpace(subtitleText.text));
             EnsureHudVisibilityGroup();
             ApplyHudVisibility();
         }
@@ -295,6 +330,12 @@ namespace MuseumGame
         {
             if (statusPanelObject != null && statusPanelObject.activeSelf != visible)
                 statusPanelObject.SetActive(visible);
+        }
+
+        private void SetSubtitlePanelVisible(bool visible)
+        {
+            if (subtitlePanelObject != null && subtitlePanelObject.activeSelf != visible)
+                subtitlePanelObject.SetActive(visible);
         }
 
         private void EnsureHudVisibilityGroup()
@@ -368,7 +409,7 @@ namespace MuseumGame
                 panelRect.anchorMax = new Vector2(0f, 1f);
                 panelRect.pivot = new Vector2(0f, 1f);
                 panelRect.anchoredPosition = new Vector2(8f, -10f);
-                panelRect.sizeDelta = new Vector2(520f, 150f);
+                panelRect.sizeDelta = new Vector2(620f, 150f);
             }
 
             Outline outline = panel.GetComponent<Outline>();
@@ -417,7 +458,7 @@ namespace MuseumGame
                 panelRect.anchorMax = new Vector2(0f, 1f);
                 panelRect.pivot = new Vector2(0f, 1f);
                 panelRect.anchoredPosition = new Vector2(8f, -170f);
-                panelRect.sizeDelta = new Vector2(520f, 82f);
+                panelRect.sizeDelta = new Vector2(620f, 82f);
             }
 
             Outline outline = panel.GetComponent<Outline>();
@@ -431,6 +472,57 @@ namespace MuseumGame
                 shadow = panel.AddComponent<Shadow>();
             shadow.effectColor = new Color(0f, 0f, 0f, 0.36f);
             shadow.effectDistance = new Vector2(0f, -8f);
+        }
+
+        private void StyleSubtitlePanel(GameObject panel)
+        {
+            Image image = panel.GetComponent<Image>();
+            if (image == null)
+                image = panel.AddComponent<Image>();
+            image.color = new Color(0.015f, 0.018f, 0.024f, 0.9f);
+
+            RectTransform rect = panel.GetComponent<RectTransform>();
+            if (rect != null)
+            {
+                rect.anchorMin = new Vector2(0.5f, 0f);
+                rect.anchorMax = new Vector2(0.5f, 0f);
+                rect.pivot = new Vector2(0.5f, 0f);
+                rect.anchoredPosition = new Vector2(0f, 18f);
+                rect.sizeDelta = new Vector2(900f, 104f);
+            }
+        }
+
+        private void FitObjectivePanel(GameObject panel)
+        {
+            if (panel == null || objectiveText == null || plaqueCounterText == null)
+                return;
+
+            RectTransform objectiveRect = objectiveText.rectTransform;
+            objectiveRect.sizeDelta = new Vector2(560f, objectiveRect.sizeDelta.y);
+            float objectiveHeight = Mathf.Clamp(objectiveText.preferredHeight, 42f, 156f);
+            objectiveRect.sizeDelta = new Vector2(560f, objectiveHeight);
+
+            float counterTop = 18f + objectiveHeight + 10f;
+            StyleHudText(plaqueCounterText, new Vector2(32f, -counterTop), new Vector2(560f, 34f), 18, FontStyle.Bold, new Color(1f, 0.86f, 0.48f, 1f));
+
+            RectTransform panelRect = panel.GetComponent<RectTransform>();
+            if (panelRect != null)
+                panelRect.sizeDelta = new Vector2(620f, counterTop + 48f);
+        }
+
+        private static void FitTextPanel(Text text, GameObject panel, float width, float minimumHeight, float maximumHeight, float padding)
+        {
+            if (text == null || panel == null)
+                return;
+
+            RectTransform panelRect = panel.GetComponent<RectTransform>();
+            if (panelRect == null)
+                return;
+
+            float preferredHeight = string.IsNullOrWhiteSpace(text.text)
+                ? minimumHeight - padding
+                : text.preferredHeight;
+            panelRect.sizeDelta = new Vector2(width + 32f, Mathf.Clamp(preferredHeight + padding, minimumHeight, maximumHeight));
         }
 
         private void StyleHudText(Text text, Vector2 anchoredPosition, Vector2 size, int fontSize, FontStyle fontStyle, Color color)
@@ -480,6 +572,30 @@ namespace MuseumGame
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.offsetMin = new Vector2(28f, 12f);
             rect.offsetMax = new Vector2(-24f, -12f);
+        }
+
+        private void StyleSubtitleText(Text text)
+        {
+            if (text == null)
+                return;
+
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.color = Color.white;
+            text.fontSize = 24;
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+
+            RectTransform rect = text.GetComponent<RectTransform>();
+            if (rect == null)
+                return;
+
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.offsetMin = new Vector2(24f, 10f);
+            rect.offsetMax = new Vector2(-24f, -10f);
         }
 
         private void UpdateHudPlacement(bool snap)

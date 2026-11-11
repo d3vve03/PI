@@ -9343,6 +9343,29 @@ PrefabInstance:
       propertyPath: minigameIntroDialogue
       value: 
       objectReference: {fileID: 8300000, guid: eb162c005312e41dba9a9e24e2ff1a89, type: 3}
+    - target: {fileID: 526576006210406127, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
+      propertyPath: completionSubtitleEnglish
+      value: 'You have fulfilled the quest wisely.
+        You have discovered that every work holds more than paint and canvas: it holds lives, memories, and lessons.
+        Like the navigators in my verses, who set out to discover new worlds, you too have journeyed through the stories in this room.
+        My thanks, traveller.
+        May you never stop seeking the stories art has to tell.'
+      objectReference: {fileID: 0}
+    - target: {fileID: 526576006210406127, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
+      propertyPath: autorretratoSubtitleEnglish
+      value: 'Do not seek the great lords first, nor the deeds made grand by time.
+        Instead, seek the one who gave them form and memory.'
+      objectReference: {fileID: 0}
+    - target: {fileID: 526576006210406127, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
+      propertyPath: minigameIntroSubtitleEnglish
+      value: 'Traveller, you too shall begin a journey.
+        Not across stormy seas, but along the paths of memory.
+        In this room rest the stories of men and women whom time has not taken.
+        Listen to them, follow their signs, and discover the hidden order among these works.
+        Each painting will show you the way to the next.
+        If you lose your way, look for my words.
+        Your quest begins now.'
+      objectReference: {fileID: 0}
     - target: {fileID: 661504221325281286, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.014
@@ -9427,6 +9450,12 @@ PrefabInstance:
       propertyPath: clueAudio
       value: 
       objectReference: {fileID: 8300000, guid: 41cc1217374b8446b9d942e1d390749e, type: 3}
+    - target: {fileID: 947143955188744903, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
+      propertyPath: clueSubtitleEnglish
+      value: "You have travelled through stories of art,\nof nobility, family, and
+        faith.\nAll these stories point to one truth:\n\u201CLove one another.\u201D\nYour
+        journey is complete.\nReturn now to the poet."
+      objectReference: {fileID: 0}
     - target: {fileID: 959082851676730867, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
@@ -9847,6 +9876,13 @@ PrefabInstance:
       propertyPath: clueAudio
       value: 
       objectReference: {fileID: 8300000, guid: 5bd661b978a1f402cbb8207b4fdb1635, type: 3}
+    - target: {fileID: 4604939760803818321, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
+      propertyPath: clueSubtitleEnglish
+      value: 'Halls and riches fade.
+        A name lives on only as long as someone remembers it.
+        My place is not complete without the one who shares my title.
+        Seek my counterpart.'
+      objectReference: {fileID: 0}
     - target: {fileID: 4644624723694091486, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 2147483647
@@ -9883,6 +9919,13 @@ PrefabInstance:
       propertyPath: clueAudio
       value: 
       objectReference: {fileID: 8300000, guid: dfd864f36c3984578a1f39f945cbc0b1, type: 3}
+    - target: {fileID: 4888218260150015847, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
+      propertyPath: clueSubtitleEnglish
+      value: 'True greatness does not live in palaces.
+        It lives in acts of compassion.
+        Your journey is nearing its end.
+        Now seek the message that gathers all virtues into one.'
+      objectReference: {fileID: 0}
     - target: {fileID: 4965525763928210097, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 2147483647
@@ -10135,6 +10178,12 @@ PrefabInstance:
       propertyPath: clueAudio
       value: 
       objectReference: {fileID: 8300000, guid: 72fc0ae2e539646c0bfae4b8f106c2d4, type: 3}
+    - target: {fileID: 6962796868176241860, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
+      propertyPath: clueSubtitleEnglish
+      value: 'Not every story is told through peaceful portraits.
+        Some speak of loss, conflict, and captivity.
+        Now seek a work in which freedom has been taken away.'
+      objectReference: {fileID: 0}
     - target: {fileID: 6962845243249469370, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 2147483647
@@ -12018,6 +12067,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintingInteractable
   clueAudio: {fileID: 8300000, guid: 01b95f17465e6407db1f43c9ee8b18b1, type: 3}
+  clueSubtitlePortuguese: 
+  clueSubtitleEnglish: 'Bars may imprison the body, but they cannot imprison hope.
+    When suffering is great, many seek comfort in virtue and faith.
+    Seek the woman whose kindness became an example to all.'
   minigameManager: {fileID: 1464159261}
   highlightMaterial: {fileID: 0}
   paintingRenderer: {fileID: 0}
@@ -20790,6 +20843,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintingInteractable
   clueAudio: {fileID: 8300000, guid: 2873c80a203b845b0aba5eb9d57e23c3, type: 3}
+  clueSubtitlePortuguese: 
+  clueSubtitleEnglish: "A family\u2019s story is told in more than one voice.\nWhere
+    one name appears, another answers.\nNow seek the one who shares my surname."
   minigameManager: {fileID: 1464159261}
   highlightMaterial: {fileID: 0}
   paintingRenderer: {fileID: 0}
@@ -20806,6 +20862,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintingInteractable
   clueAudio: {fileID: 8300000, guid: b6ad4c55f01cd45749419ead749c3b7e, type: 3}
+  clueSubtitlePortuguese: 
+  clueSubtitleEnglish: 'Beside honour stands lineage, and from lineage grows the memory of families.
+    Leave the courtly titles behind and seek a lady whose surname echoes in the next portrait.'
   minigameManager: {fileID: 1464159261}
   highlightMaterial: {fileID: 0}
   paintingRenderer: {fileID: 0}
@@ -20822,6 +20881,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintingInteractable
   clueAudio: {fileID: 8300000, guid: fb1d157e0493d4deab47dba52cf5aa91, type: 3}
+  clueSubtitlePortuguese: 
+  clueSubtitleEnglish: 'I am the one who looks, so that others may be seen.
+    Before kings and noblemen, there is always the hand that portrays them.
+    To continue your journey, seek the one who bears the title before their companion.'
   minigameManager: {fileID: 1464159261}
   highlightMaterial: {fileID: 0}
   paintingRenderer: {fileID: 0}
@@ -23729,6 +23792,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PaintingInteractable
   clueAudio: {fileID: 0}
+  clueSubtitlePortuguese: 
+  clueSubtitleEnglish: 
   minigameManager: {fileID: 1464159261}
   highlightMaterial: {fileID: 0}
   paintingRenderer: {fileID: 0}

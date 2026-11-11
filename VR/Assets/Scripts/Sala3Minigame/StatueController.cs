@@ -7,15 +7,23 @@ public class StatueController : MonoBehaviour
     [Header("Audio Clips")]
     [Tooltip("Clip played automatically when the player enters the room.")]
     public AudioClip entranceDialogue;
+    [TextArea(2, 5)] public string entranceSubtitlePortuguese;
+    [TextArea(2, 5)] public string entranceSubtitleEnglish;
 
     [Tooltip("Clip played when the player first interacts with the statue (starts the minigame).")]
     public AudioClip minigameIntroDialogue;
+    [TextArea(2, 5)] public string minigameIntroSubtitlePortuguese;
+    [TextArea(2, 5)] public string minigameIntroSubtitleEnglish;
 
     [Tooltip("Additional Camões line played after the introduction and before the minigame starts.")]
     public AudioClip autorretratoDialogue;
+    [TextArea(2, 5)] public string autorretratoSubtitlePortuguese;
+    [TextArea(2, 5)] public string autorretratoSubtitleEnglish;
 
     [Tooltip("Clip played when the player returns after solving the paintings.")]
     public AudioClip completionDialogue;
+    [TextArea(2, 5)] public string completionSubtitlePortuguese;
+    [TextArea(2, 5)] public string completionSubtitleEnglish;
 
     [Header("References")]
     public MinigameManager minigameManager;
@@ -60,7 +68,7 @@ public class StatueController : MonoBehaviour
         if (CurrentState != StatueState.Idle) return;
 
         CurrentState = StatueState.WaitingForFirstInteraction;
-        PlayClip(entranceDialogue);
+        StartCoroutine(PlayClipAndWait(entranceDialogue, entranceSubtitlePortuguese, entranceSubtitleEnglish));
         SetHudStatus(MuseumHudMessages.StatueEntrance);
 
         Debug.Log("[Statue] Entrance dialogue started. Waiting for first interaction.");
@@ -101,8 +109,8 @@ public class StatueController : MonoBehaviour
     private IEnumerator StartMinigameSequence()
     {
         CurrentState = StatueState.MinigameActive;
-        yield return PlayClipAndWait(minigameIntroDialogue);
-        yield return PlayClipAndWait(autorretratoDialogue);
+        yield return PlayClipAndWait(minigameIntroDialogue, minigameIntroSubtitlePortuguese, minigameIntroSubtitleEnglish);
+        yield return PlayClipAndWait(autorretratoDialogue, autorretratoSubtitlePortuguese, autorretratoSubtitleEnglish);
 
         minigameManager.BeginMinigame();
         Debug.Log("[Statue] Minigame intro done — minigame started.");
@@ -111,24 +119,18 @@ public class StatueController : MonoBehaviour
     private IEnumerator CompleteMinigameSequence()
     {
         CurrentState = StatueState.Complete;
-        yield return PlayClipAndWait(completionDialogue);
+        yield return PlayClipAndWait(completionDialogue, completionSubtitlePortuguese, completionSubtitleEnglish);
 
         minigameManager.CompleteMinigame();
         Debug.Log("[Statue] Minigame complete!");
     }
 
-    private void PlayClip(AudioClip clip)
-    {
-        if (clip == null) return;
-        MuseumVoiceAudio.Play(_audio, clip);
-    }
-
-    private IEnumerator PlayClipAndWait(AudioClip clip)
+    private IEnumerator PlayClipAndWait(AudioClip clip, string portugueseSubtitle, string englishSubtitle)
     {
         if (clip == null) yield break;
 
         _isPlaying = true;
-        int playbackId = MuseumVoiceAudio.Play(_audio, clip);
+        int playbackId = MuseumVoiceAudio.Play(_audio, clip, portugueseSubtitle, englishSubtitle);
 
         while (MuseumVoiceAudio.IsPlaying(_audio, playbackId))
             yield return null;
