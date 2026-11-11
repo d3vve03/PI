@@ -10,7 +10,7 @@ namespace MuseumGame
 
         [Header("Objective")]
         [TextArea(2, 4)]
-        public string roomObjective = "Conclui o desafio desta sala para recuperar a placa perdida.";
+        public string roomObjective = MuseumHudMessages.GenericRoomObjective;
         public bool activateOnStart = true;
 
         [Header("Rewards")]

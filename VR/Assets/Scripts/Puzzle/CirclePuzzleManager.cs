@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using MuseumGame;
 
 public class CirclePuzzleManager : MonoBehaviour
 {
@@ -44,11 +45,25 @@ public class CirclePuzzleManager : MonoBehaviour
 
     private static void OnSceneLoadedStatic(Scene scene, LoadSceneMode mode)
     {
+        if (scene.name == "ChurchScene")
+        {
+            if (MuseumGameManager.Instance != null)
+                MuseumGameManager.Instance.SetObjective(MuseumHudMessages.Room4Objective);
+
+            MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Room4EntryStatus);
+            return;
+        }
+
         // If we just loaded BasicScene after beating the puzzle
         if (justCompletedPuzzle && scene.name == "BasicScene")
         {
             justCompletedPuzzle = false; // Reset the flag
             ScheduleOpenAllDoorLeaves();
+
+            if (MuseumGameManager.Instance != null)
+                MuseumGameManager.Instance.SetObjective(MuseumHudMessages.Room4CompleteObjective);
+
+            MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Room4CompleteStatus);
             
             // Find the player
             GameObject player = GameObject.FindGameObjectWithTag("Player");

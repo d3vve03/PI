@@ -16,9 +16,6 @@ namespace MuseumGame
         [Header("Interaction")]
         public bool triggerLoadsScene = true;
         public Key interactKey = Key.E;
-        [TextArea(2, 3)]
-        public string lockedMessage = "Ainda existe uma sala por concluir antes de avancares.";
-
         private bool playerInside;
 
         void Update()
@@ -56,8 +53,8 @@ namespace MuseumGame
                 MuseumGameManager.Instance != null &&
                 !MuseumGameManager.Instance.IsRoomComplete(requiredRoom))
             {
-                MuseumHud.EnsureExists()?.SetStatus(lockedMessage);
-                Debug.Log($"[ScenePortal] {lockedMessage}");
+                MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.LockedPortalGeneric);
+                Debug.Log($"[ScenePortal] {MuseumHudMessages.LockedPortalGeneric}");
                 return;
             }
 

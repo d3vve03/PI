@@ -5547,19 +5547,8 @@ MonoBehaviour:
   introDialogue: {fileID: 0}
   firstPortal: {fileID: 0}
   hud: {fileID: 0}
-  introObjective: Fala com Dom Pedro para descobrires o que aconteceu as placas desaparecidas.
-  afterIntroObjective: Segue para a Sala da Reconstrucao e recupera a primeira placa
-    perdida.
-  lockedPortalMessage: Fala com Dom Pedro para receber a missao inicial.
-  readyPortalMessage: Segue para a Sala 2 e resolve o puzzle.
   room2RootName: Sala 2 - 1.2
   room2MarkerName: Sala 2 - 1.2 Marker
-  room2Objective: Segue para a Sala da Reconstrucao e resolve o puzzle para recuperar
-    a primeira placa.
-  room2CompletedObjective: A primeira placa foi recuperada. A proxima sala sera adicionada
-    em seguida.
-  room2ReadyStatus: Segue para a Sala 2 e resolve o puzzle.
-  room2CompletedStatus: Sala 2 concluida. Primeira placa recuperada.
   puzzleBoardName: PuzzleBoard_Sala2
   legacyPuzzleCanvasName: PuzzleCanvas
   room2PuzzleWallName: WestWall
@@ -5597,8 +5586,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2032fdd24d54a49d8a30c3b7b91b246b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MuseumGame.MuseumGameManager
-  initialObjective: Encontra as quatro placas desaparecidas e restaura a colecao
-    principal do museu.
   dontDestroyOnLoad: 1
 --- !u!4 &621028900
 Transform:
@@ -19769,7 +19756,6 @@ MonoBehaviour:
   cardSocketPuzzle: {fileID: 1732665691}
   pieceDisplay: {fileID: 1986357445}
   pieceIndexToUnlock: 5
-  completionStatusMessage: Porta para a Sala 3 aberta!
 --- !u!4 &1385595368
 Transform:
   m_ObjectHideFlags: 0

@@ -26,10 +26,6 @@ public class StatueController : MonoBehaviour
 
     [Header("HUD Feedback")]
     public bool showHudFeedback = true;
-    public string entranceStatus = "Aproxima-te da estatua e usa o gatilho do comando.";
-    public string minigameActiveStatus = "Ouve a pista, aponta para os quadros e usa o gatilho pela ordem certa.";
-    public string returnToStatueStatus = "Volta a estatua para concluir a sala.";
-    public string completeStatus = "Sala da estatua concluida.";
 
 
     public enum StatueState
@@ -62,7 +58,7 @@ public class StatueController : MonoBehaviour
 
         CurrentState = StatueState.WaitingForFirstInteraction;
         PlayClip(entranceDialogue);
-        SetHudStatus(entranceStatus);
+        SetHudStatus(MuseumHudMessages.StatueEntrance);
 
         Debug.Log("[Statue] Entrance dialogue started. Waiting for first interaction.");
     }
@@ -72,7 +68,7 @@ public class StatueController : MonoBehaviour
         if (CurrentState != StatueState.MinigameActive) return;
 
         CurrentState = StatueState.WaitingForFinalInteraction;
-        SetHudStatus(returnToStatueStatus);
+        SetHudStatus(MuseumHudMessages.ReturnToStatue);
         Debug.Log("[Statue] All paintings solved! Waiting for final interaction.");
     }
 
@@ -102,7 +98,7 @@ public class StatueController : MonoBehaviour
     private IEnumerator StartMinigameSequence()
     {
         CurrentState = StatueState.MinigameActive;
-        SetHudStatus(minigameActiveStatus);
+        SetHudStatus(MuseumHudMessages.StatueMinigame);
         yield return PlayClipAndWait(minigameIntroDialogue);
 
         minigameManager.BeginMinigame();
@@ -114,7 +110,6 @@ public class StatueController : MonoBehaviour
         CurrentState = StatueState.Complete;
         yield return PlayClipAndWait(completionDialogue);
 
-        SetHudStatus(completeStatus);
         minigameManager.CompleteMinigame();
         Debug.Log("[Statue] Minigame complete!");
     }

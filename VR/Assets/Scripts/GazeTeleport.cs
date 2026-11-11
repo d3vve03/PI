@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI; // Required if you use a loading circle
 using UnityEngine.SceneManagement;
+using MuseumGame;
 
 public class GazeTeleport : MonoBehaviour
 {
@@ -88,12 +89,18 @@ public class GazeTeleport : MonoBehaviour
     {
         if (PlayerPrefs.GetInt(GetCompletedKey(), 0) == 1) return;
         isHovered = true;
+
+        if (sceneToLoad == "ChurchScene")
+            MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Room4EntryPrompt);
     }
 
     public void OnGazeExit()
     {
         isHovered = false;
         ResetTimer();
+
+        if (sceneToLoad == "ChurchScene")
+            MuseumHud.Instance?.ClearStatusIfCurrent(MuseumHudMessages.Room4EntryPrompt);
     }
 
     private void Teleport()
@@ -101,6 +108,10 @@ public class GazeTeleport : MonoBehaviour
         Debug.Log("Teleporting to scene: " + sceneToLoad);
         isHovered = false;
         ResetTimer();
+
+        if (sceneToLoad == "ChurchScene")
+            MuseumHud.Instance?.ClearStatusIfCurrent(MuseumHudMessages.Room4EntryPrompt);
+
         SceneManager.LoadScene(sceneToLoad);
     }
 }

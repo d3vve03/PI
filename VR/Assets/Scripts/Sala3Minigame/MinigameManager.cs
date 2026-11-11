@@ -39,11 +39,6 @@ public class MinigameManager : MonoBehaviour
 
     [Header("HUD Feedback")]
     public bool showHudFeedback = true;
-    public string minigameStartStatus = "Aponta para os quadros e usa o gatilho na ordem indicada.";
-    public string correctStatusFormat = "Quadro correto ({0}/{1}).";
-    public string wrongStatus = "Ordem errada. Tenta outra vez desde o inicio.";
-    public string paintingsSolvedStatus = "Sequencia resolvida. Volta a estatua.";
-    public string minigameCompleteStatus = "Sala concluida.";
 
     private int _nextExpectedIndex = 0;
     private bool _isActive = false;
@@ -81,7 +76,7 @@ public class MinigameManager : MonoBehaviour
         foreach (var painting in correctOrder)
             painting.SetInteractable(true);
 
-        SetHudStatus(minigameStartStatus);
+        SetHudStatus(MuseumHudMessages.MinigameStart);
         Debug.Log("[MinigameManager] Minigame started. " +
                   $"First painting expected: {correctOrder[0].name}");
     }
@@ -98,7 +93,7 @@ public class MinigameManager : MonoBehaviour
 
         CompleteRoom();
         SetDoorsState(false);
-        SetHudStatus(minigameCompleteStatus);
+        SetHudStatus(MuseumHudMessages.MinigameComplete);
         onMinigameComplete?.Invoke();
         Debug.Log("[MinigameManager] Minigame fully complete! Passage to next room unlocked.");
     }
@@ -116,14 +111,13 @@ public class MinigameManager : MonoBehaviour
             onCorrectPainting?.Invoke(_nextExpectedIndex);
             _nextExpectedIndex++;
 
-            SetHudStatus(string.Format(correctStatusFormat, _nextExpectedIndex, correctOrder.Count));
+            SetHudStatus(string.Format(MuseumHudMessages.CorrectPaintingFormat, _nextExpectedIndex, correctOrder.Count));
             Debug.Log($"[MinigameManager] Correct! ({_nextExpectedIndex}/{correctOrder.Count})");
 
             if (_nextExpectedIndex >= correctOrder.Count)
             {
                 _sequenceComplete = true;
                 statue.OnPaintingsSolved();
-                SetHudStatus(paintingsSolvedStatus);
                 Debug.Log("[MinigameManager] All paintings done — notifying statue.");
             }
 
@@ -133,7 +127,7 @@ public class MinigameManager : MonoBehaviour
         {
             onWrongOrder?.Invoke();
             _nextExpectedIndex = 0;
-            SetHudStatus(wrongStatus);
+            SetHudStatus(MuseumHudMessages.WrongOrder);
 
             Debug.Log($"[MinigameManager] Wrong order! Expected: {correctOrder[_nextExpectedIndex].name}. " +
                        "Resetting sequence.");

@@ -13,9 +13,7 @@ namespace MuseumGame.Narrative
     public class SimpleDialogueTrigger : MonoBehaviour
     {
         [Header("Dialogue")]
-        public string speakerName = "Dom Pedro";
-        [TextArea(2, 4)]
-        public string[] lines;
+        private string[] lines => MuseumHudMessages.DomPedroIntroduction;
 
         [Header("UI")]
         public GameObject dialoguePanel;
@@ -27,8 +25,6 @@ namespace MuseumGame.Narrative
         [Header("Look")]
         public bool autoResolveUiReferences = true;
         public bool autoStyleDialogue = true;
-        public string promptMessage = "Usa o gatilho do comando para continuar";
-        public string interactionHintMessage = "Aponta o laser e usa o gatilho para interagir";
         public Color panelColor = new Color(0.06f, 0.08f, 0.12f, 0.88f);
         public Color speakerColor = new Color(0.96f, 0.84f, 0.56f, 1f);
         public Color bodyColor = new Color(0.96f, 0.97f, 0.98f, 1f);
@@ -179,10 +175,10 @@ namespace MuseumGame.Narrative
             }
 
             if (speakerText != null)
-                speakerText.text = speakerName;
+                speakerText.text = MuseumHudMessages.DomPedro;
 
             if (promptText != null)
-                promptText.text = promptMessage;
+                promptText.text = MuseumHudMessages.DialogueContinue;
 
             RefreshInteractionHint();
             ShowLine();
@@ -418,7 +414,7 @@ namespace MuseumGame.Narrative
                 promptText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             }
 
-            promptText.text = promptMessage;
+            promptText.text = MuseumHudMessages.DialogueContinue;
             promptText.color = promptColor;
             promptText.fontSize = 22;
             promptText.alignment = TextAnchor.LowerRight;
@@ -476,7 +472,7 @@ namespace MuseumGame.Narrative
                 interactionHintText.transform.SetParent(interactionHintPanel.transform, false);
             }
 
-            interactionHintText.text = interactionHintMessage;
+            interactionHintText.text = MuseumHudMessages.DialogueInteract;
             interactionHintText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             interactionHintText.color = Color.white;
             interactionHintText.fontSize = 34;

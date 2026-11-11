@@ -32,9 +32,6 @@ namespace Puzzle
         [Tooltip("Label inside the panel.")]
         public TextMeshProUGUI completionLabel;
 
-        [Tooltip("Text to display.")]
-        public string completionText = "Pintura restaurada!";
-
         [Tooltip("How long the panel stays visible before fading.")]
         public float panelDisplayDuration = 3f;
 
@@ -159,7 +156,7 @@ namespace Puzzle
         {
             EnsureCompletionUI();
 
-            if (completionLabel != null) completionLabel.text = completionText;
+            if (completionLabel != null) completionLabel.text = MuseumGame.MuseumHudMessages.PaintingRestored;
 
             completionPanel.SetActive(true);
             UpdateCompletionUiPlacement(true);
@@ -246,7 +243,7 @@ namespace Puzzle
             labelObject.transform.SetParent(panel.transform, false);
             completionLabel = labelObject.AddComponent<TextMeshProUGUI>();
             AssignDefaultFont(completionLabel);
-            completionLabel.text = completionText;
+            completionLabel.text = MuseumGame.MuseumHudMessages.PaintingRestored;
             completionLabel.color = new Color(1f, 0.92f, 0.64f, 1f);
             completionLabel.fontSize = 42f;
             completionLabel.alignment = TextAlignmentOptions.Center;

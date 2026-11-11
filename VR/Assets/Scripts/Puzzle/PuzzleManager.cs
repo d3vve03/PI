@@ -45,6 +45,7 @@ public class PuzzleManager : MonoBehaviour
     public Vector2 PieceSize { get; private set; }
     public int LockedCount { get; private set; }
     public int TotalPieces => columns * rows;
+    public bool IsCompleted => LockedCount >= TotalPieces;
     public bool IsActive { get; private set; }
 
     private readonly List<GameObject> _allPieces = new();

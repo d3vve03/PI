@@ -13,10 +13,6 @@ namespace MuseumGame
         public Text plaqueCounterText;
         public Text statusText;
 
-        [Header("Messages")]
-        [TextArea(2, 4)]
-        public string finishedMessage = "Todas as placas foram recuperadas. Regressa ao lobby para restaurar a colecao.";
-
         [Header("VR Placement")]
         public bool keepHudInFrontOfCamera = true;
         public float hudDistance = 1.2f;
@@ -29,7 +25,7 @@ namespace MuseumGame
         public float hudRecenterCooldown = 0.45f;
 
         [Header("Visibility")]
-        public float hudVisibleDuration = 20f;
+        public float hudVisibleDuration = 200f;
 
         private bool subscribed;
         private Canvas hudCanvas;
@@ -166,7 +162,7 @@ namespace MuseumGame
             EnsureHudReferences();
 
             if (statusText != null)
-                statusText.text = finishedMessage;
+                statusText.text = MuseumHudMessages.Finished;
 
             ShowHud();
         }
@@ -186,6 +182,16 @@ namespace MuseumGame
             EnsureHudReferences();
 
             if (statusText != null)
+                statusText.text = string.Empty;
+
+            ShowHud();
+        }
+
+        public void ClearStatusIfCurrent(string expectedMessage)
+        {
+            EnsureHudReferences();
+
+            if (statusText != null && statusText.text == expectedMessage)
                 statusText.text = string.Empty;
 
             ShowHud();

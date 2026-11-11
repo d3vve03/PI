@@ -14,29 +14,9 @@ namespace MuseumGame.Narrative
         public MuseumHud hud;
 
         [Header("Objectives")]
-        [TextArea(2, 4)]
-        public string introObjective =
-            "Fala com Dom Pedro para descobrires o que aconteceu as placas desaparecidas.";
-
-        [TextArea(2, 4)]
-        public string afterIntroObjective =
-            "Segue para a Sala da Reconstrucao e recupera a primeira placa perdida.";
-
-        [Header("Status Messages")]
-        public string lockedPortalMessage = "Fala com Dom Pedro para receber a missao inicial.";
-        public string readyPortalMessage = "Segue para a Sala 2 e resolve o puzzle.";
-
         [Header("Room 2 Setup")]
         public string room2RootName = "Sala 2 - 1.2";
         public string room2MarkerName = "Sala 2 - 1.2 Marker";
-        [TextArea(2, 4)]
-        public string room2Objective =
-            "Segue para a Sala da Reconstrucao e resolve o puzzle para recuperar a primeira placa.";
-        [TextArea(2, 4)]
-        public string room2CompletedObjective =
-            "A primeira placa foi recuperada. A proxima sala sera adicionada em seguida.";
-        public string room2ReadyStatus = "Segue para a Sala 2 e resolve o puzzle.";
-        public string room2CompletedStatus = "Sala 2 concluida. Primeira placa recuperada.";
         public string puzzleBoardName = "PuzzleBoard_Sala2";
         public string legacyPuzzleCanvasName = "PuzzleCanvas";
         public string room2PuzzleWallName = "WestWall";
@@ -95,12 +75,12 @@ namespace MuseumGame.Narrative
             lobbyRoom?.ActivateRoom();
 
             if (MuseumGameManager.Instance != null)
-                MuseumGameManager.Instance.SetObjective(introObjective);
+                MuseumGameManager.Instance.SetObjective(MuseumHudMessages.IntroObjective);
 
             SetPortalEnabled(false);
 
             if (hud != null)
-                hud.SetStatus(lockedPortalMessage);
+                hud.SetStatus(MuseumHudMessages.LockedPortal);
 
             if (introDialogue != null)
                 introDialogue.onDialogueFinished.AddListener(HandleIntroFinished);
@@ -135,13 +115,13 @@ namespace MuseumGame.Narrative
             introCompleted = true;
 
             if (MuseumGameManager.Instance != null)
-                MuseumGameManager.Instance.SetObjective(afterIntroObjective);
+                MuseumGameManager.Instance.SetObjective(MuseumHudMessages.AfterIntroObjective);
 
             SetPortalEnabled(true);
             SetPassageOpen(true);
 
             if (hud != null)
-                hud.SetStatus(room2ReadyStatus);
+                hud.SetStatus(MuseumHudMessages.ReadyPortal);
 
             lobbyRoom?.MarkComplete();
             onIntroFinished?.Invoke();
@@ -159,10 +139,8 @@ namespace MuseumGame.Narrative
                 return;
 
             if (MuseumGameManager.Instance != null)
-                MuseumGameManager.Instance.SetObjective(room2CompletedObjective);
+                MuseumGameManager.Instance.SetObjective(MuseumHudMessages.Room2CompletedObjective);
 
-            if (hud != null)
-                hud.SetStatus(room2CompletedStatus);
         }
 
         private void ResolveReferences()
@@ -212,7 +190,7 @@ namespace MuseumGame.Narrative
                 room2Room = room2Root.AddComponent<MuseumRoom>();
 
             room2Room.roomId = MuseumRoomId.Reconstruction;
-            room2Room.roomObjective = room2Objective;
+            room2Room.roomObjective = MuseumHudMessages.Room2Objective;
             room2Room.activateOnStart = false;
             room2Room.awardsPlaqueOnComplete = true;
 

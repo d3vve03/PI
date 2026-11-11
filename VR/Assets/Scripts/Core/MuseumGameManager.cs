@@ -9,10 +9,6 @@ namespace MuseumGame
         public static MuseumGameManager Instance { get; private set; }
 
         [Header("Mission")]
-        [TextArea(2, 4)]
-        [SerializeField] private string initialObjective =
-            "Encontra as quatro placas desaparecidas e restaura a colecao principal do museu.";
-
         [SerializeField] private bool dontDestroyOnLoad = true;
 
         private readonly HashSet<MuseumRoomId> completedRooms = new HashSet<MuseumRoomId>();
@@ -42,7 +38,7 @@ namespace MuseumGame
                 DontDestroyOnLoad(gameObject);
 
             MuseumHud.EnsureExists();
-            SetObjective(initialObjective, forceNotify: true);
+            SetObjective(MuseumHudMessages.InitialObjective, forceNotify: true);
             NotifyPlaqueProgress();
         }
 
@@ -91,7 +87,7 @@ namespace MuseumGame
             NotifyPlaqueProgress();
 
             if (CollectedPlaques >= TotalPlaques)
-                SetObjective("Volta ao lobby e recoloca as quatro placas na colecao principal.");
+                SetObjective(MuseumHudMessages.FinalObjective);
 
             TryFinishGame();
 
@@ -103,7 +99,7 @@ namespace MuseumGame
             completedRooms.Clear();
             collectedPlaques.Clear();
             gameCompleted = false;
-            SetObjective(initialObjective, forceNotify: true);
+            SetObjective(MuseumHudMessages.InitialObjective, forceNotify: true);
             NotifyPlaqueProgress();
         }
 

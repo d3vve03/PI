@@ -27,9 +27,6 @@ namespace MuseumGame.Narrative
         [Tooltip("Índice da peça a desbloquear quando a sala estiver concluída.")]
         public int pieceIndexToUnlock = 0;
 
-        [Header("Feedback")]
-        public string completionStatusMessage = "Passagem para a Sala 3 aberta!";
-
         private bool _puzzleDone;
         private bool _cardsDone;
         private bool _isComplete;
@@ -89,7 +86,7 @@ namespace MuseumGame.Narrative
                 room2.MarkComplete();
 
             // 3. HUD Feedback
-            MuseumHud.EnsureExists()?.SetStatus(completionStatusMessage);
+            MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Room3Unlocked);
 
             // 4. Lobby reward (unlock all pieces)
             if (pieceDisplay != null)

@@ -1,11 +1,13 @@
 using UnityEngine;
+using MuseumGame;
 
 [RequireComponent(typeof(Collider))]
 public class RoomTrigger : MonoBehaviour
 {
     [Header("References")]
-    [Tooltip("Drag your StatueController here.")]
+    [Tooltip("Optional statue controller for the Route of Echoes.")]
     public StatueController statue;
+    public MuseumRoomId roomId = MuseumRoomId.Conversations;
 
     private bool _hasTriggered = false;
 
@@ -20,6 +22,26 @@ public class RoomTrigger : MonoBehaviour
         if (!other.CompareTag("Player")) return;
 
         _hasTriggered = true;
-        statue.OnPlayerEnterRoom();
+
+        switch (roomId)
+        {
+            case MuseumRoomId.Reconstruction:
+                MuseumGameManager.Instance?.SetObjective(MuseumHudMessages.Room2Objective);
+                break;
+
+            case MuseumRoomId.Conversations:
+                MuseumGameManager.Instance?.SetObjective(MuseumHudMessages.EchoesObjective);
+                statue?.OnPlayerEnterRoom();
+                break;
+
+            case MuseumRoomId.Lights:
+                if (MuseumGameManager.Instance != null &&
+                    MuseumGameManager.Instance.CurrentObjective == MuseumHudMessages.Room4CompleteObjective)
+                    return;
+
+                MuseumGameManager.Instance?.SetObjective(MuseumHudMessages.Room4MuseumObjective);
+                MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Room4MuseumEntryStatus);
+                break;
+        }
     }
 }

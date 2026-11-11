@@ -27,8 +27,6 @@ public class PuzzleInteractionTrigger : MonoBehaviour
     [Header("UI Prompt")]
     public GameObject promptUI;
     public TextMeshProUGUI promptText;
-    public string enterText = "Aponta para o quadro e usa o gatilho para ver melhor";
-    public string exitText = "Usa B/Y ou Menu para voltar";
     public bool autoCreatePromptUI = true;
     public bool showExitPromptWhilePuzzleOpen = false;
 
@@ -74,6 +72,9 @@ public class PuzzleInteractionTrigger : MonoBehaviour
         if (puzzleManager == null) puzzleManager = FindFirstObjectByType<PuzzleManager>();
         if (cameraController == null) cameraController = FindFirstObjectByType<PuzzleCameraController>();
 
+        if (puzzleManager != null)
+            puzzleManager.onPuzzleComplete.AddListener(OnPuzzleCompleted);
+
         EnsurePromptUI();
         SetPromptVisible(false);
 
@@ -81,6 +82,12 @@ public class PuzzleInteractionTrigger : MonoBehaviour
             _playerRenderers = playerModelRoot.GetComponentsInChildren<Renderer>(includeInactive: true);
 
         ResolvePlayerReference();
+    }
+
+    private void OnDestroy()
+    {
+        if (puzzleManager != null)
+            puzzleManager.onPuzzleComplete.RemoveListener(OnPuzzleCompleted);
     }
 
     private void Update()
@@ -114,7 +121,7 @@ public class PuzzleInteractionTrigger : MonoBehaviour
             return;
         }
 
-        if (interactPressed || keyboardOpenPressed || xrButtonPressed)
+        if (!IsPuzzleCompleted() && (interactPressed || keyboardOpenPressed || xrButtonPressed))
         {
             Debug.Log("[PuzzleTrigger] Open puzzle pressed.");
             OpenPuzzle();
@@ -128,7 +135,8 @@ public class PuzzleInteractionTrigger : MonoBehaviour
         if (!other.CompareTag(playerTag)) return;
 
         _playerInRange = true;
-        if (!_puzzleOpen) ShowPrompt(enterText);
+        if (!_puzzleOpen && !IsPuzzleCompleted())
+            ShowPrompt(MuseumGame.MuseumHudMessages.PaintingPuzzleEnterPrompt);
 
         AutoDiscoverPlayerComponents(other.gameObject);
     }
@@ -157,7 +165,7 @@ public class PuzzleInteractionTrigger : MonoBehaviour
         puzzleManager?.EnterPuzzleMode();
 
         if (showExitPromptWhilePuzzleOpen)
-            ShowPrompt(exitText);
+            ShowPrompt(MuseumGame.MuseumHudMessages.PaintingPuzzleExitPrompt);
         else
             SetPromptVisible(false);
     }
@@ -176,8 +184,19 @@ public class PuzzleInteractionTrigger : MonoBehaviour
 
         puzzleManager?.ExitPuzzleMode();
 
-        if (_playerInRange) ShowPrompt(enterText);
+        if (_playerInRange && !IsPuzzleCompleted())
+            ShowPrompt(MuseumGame.MuseumHudMessages.PaintingPuzzleEnterPrompt);
         else SetPromptVisible(false);
+    }
+
+    private bool IsPuzzleCompleted()
+    {
+        return puzzleManager != null && puzzleManager.IsCompleted;
+    }
+
+    private void OnPuzzleCompleted()
+    {
+        SetPromptVisible(false);
     }
 
     private void DisablePlayerMovement()
@@ -438,7 +457,7 @@ public class PuzzleInteractionTrigger : MonoBehaviour
         textObject.transform.SetParent(panel.transform, false);
         promptText = textObject.AddComponent<TextMeshProUGUI>();
         AssignDefaultFont(promptText);
-        promptText.text = enterText;
+        promptText.text = MuseumGame.MuseumHudMessages.PaintingPuzzleEnterPrompt;
         promptText.color = Color.white;
         promptText.fontSize = 34f;
         promptText.alignment = TextAlignmentOptions.Center;
