@@ -11,6 +11,9 @@ public class StatueController : MonoBehaviour
     [Tooltip("Clip played when the player first interacts with the statue (starts the minigame).")]
     public AudioClip minigameIntroDialogue;
 
+    [Tooltip("Additional Camões line played after the introduction and before the minigame starts.")]
+    public AudioClip autorretratoDialogue;
+
     [Tooltip("Clip played when the player returns after solving the paintings.")]
     public AudioClip completionDialogue;
 
@@ -99,6 +102,7 @@ public class StatueController : MonoBehaviour
     {
         CurrentState = StatueState.MinigameActive;
         yield return PlayClipAndWait(minigameIntroDialogue);
+        yield return PlayClipAndWait(autorretratoDialogue);
 
         minigameManager.BeginMinigame();
         Debug.Log("[Statue] Minigame intro done — minigame started.");

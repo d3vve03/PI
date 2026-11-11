@@ -163,7 +163,7 @@ namespace MuseumGame
 
         void ShowFinishedMessage()
         {
-            SetStatus(MuseumHudMessages.Finished);
+            SetStatus(MuseumHudMessages.CollectionComplete);
         }
 
         public void SetStatus(string message)

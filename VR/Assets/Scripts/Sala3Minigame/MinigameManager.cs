@@ -33,7 +33,7 @@ public class MinigameManager : MonoBehaviour
     public bool autoResolveDoors = true;
     public GameObject[] doorsToOpen = new GameObject[0];
     public string currentRoomName = "Sala 3 - 1.3";
-    public string nextRoomName = "Sala 4 - 1.5";
+    public string nextRoomName = "Sala 4";
     public string currentRoomDoorLeafName = "To 1.5_Leaf";
     public string nextRoomDoorLeafName = "To 1.3_Leaf";
 
@@ -172,10 +172,13 @@ public class MinigameManager : MonoBehaviour
         if (roomToComplete == null && currentRoom != null)
             roomToComplete = currentRoom.GetComponent<MuseumRoom>();
 
-        if (!autoResolveDoors || (doorsToOpen != null && doorsToOpen.Length > 0))
+        if (!autoResolveDoors)
             return;
 
-        List<GameObject> resolvedDoors = new List<GameObject>();
+        List<GameObject> resolvedDoors = doorsToOpen != null
+            ? new List<GameObject>(doorsToOpen)
+            : new List<GameObject>();
+        resolvedDoors.RemoveAll(door => door == null);
         AddDoorIfFound(resolvedDoors, currentRoom, currentRoomDoorLeafName);
         AddDoorIfFound(resolvedDoors, ResolveRoomTransform(nextRoomName), nextRoomDoorLeafName);
 
@@ -184,17 +187,34 @@ public class MinigameManager : MonoBehaviour
 
     private Transform ResolveRoomTransform(string roomName)
     {
-        if (string.IsNullOrWhiteSpace(roomName))
+        string normalizedRoomName = NormalizeRoomName(roomName);
+        if (string.IsNullOrWhiteSpace(normalizedRoomName))
             return null;
 
         for (Transform current = transform; current != null; current = current.parent)
         {
-            if (current.name == roomName)
+            if (NormalizeRoomName(current.name) == normalizedRoomName)
                 return current;
         }
 
-        GameObject roomObject = GameObject.Find(roomName);
-        return roomObject != null ? roomObject.transform : null;
+        Transform[] loadedTransforms = Resources.FindObjectsOfTypeAll<Transform>();
+        foreach (Transform candidate in loadedTransforms)
+        {
+            if (candidate != null && candidate.gameObject.scene.isLoaded &&
+                NormalizeRoomName(candidate.name) == normalizedRoomName)
+                return candidate;
+        }
+
+        return null;
+    }
+
+    private static string NormalizeRoomName(string roomName)
+    {
+        if (string.IsNullOrWhiteSpace(roomName))
+            return string.Empty;
+
+        string normalized = roomName.Trim();
+        return normalized == "Sala 4 - 1.5" ? "Sala 4" : normalized;
     }
 
     private void AddDoorIfFound(List<GameObject> doors, Transform roomRoot, string doorName)
@@ -228,24 +248,47 @@ public class MinigameManager : MonoBehaviour
 
     private void SetDoorsState(bool closed)
     {
-        if (doorsToOpen == null)
+        if (doorsToOpen != null)
+        {
+            foreach (GameObject door in doorsToOpen)
+                SetDoorLeafState(door, closed);
+        }
+
+        // Resolve and set both sides of the Sala 3–Sala 4 passage directly.
+        // The next room can be inactive when the manager first builds its door list.
+        SetNamedDoorLeafState(currentRoomName, currentRoomDoorLeafName, closed);
+        SetNamedDoorLeafState(nextRoomName, nextRoomDoorLeafName, closed);
+    }
+
+    private void SetNamedDoorLeafState(string roomName, string doorLeafName, bool closed)
+    {
+        Transform roomRoot = ResolveRoomTransform(roomName);
+        Transform doorLeaf = FindChildRecursive(roomRoot, doorLeafName);
+
+        if (doorLeaf == null)
+        {
+            Debug.LogWarning($"[MinigameManager] Could not find '{doorLeafName}' under '{roomName}'.");
+            return;
+        }
+
+        SetDoorLeafState(doorLeaf.gameObject, closed);
+    }
+
+    private static void SetDoorLeafState(GameObject door, bool closed)
+    {
+        if (door == null)
             return;
 
-        foreach (GameObject door in doorsToOpen)
-        {
-            if (door == null)
-                continue;
+        Renderer[] renderers = door.GetComponentsInChildren<Renderer>(true);
+        Collider[] colliders = door.GetComponentsInChildren<Collider>(true);
 
-            Renderer rend = door.GetComponent<Renderer>();
-            if (rend != null)
-                rend.enabled = closed;
+        foreach (Renderer renderer in renderers)
+            renderer.enabled = closed;
 
-            Collider col = door.GetComponent<Collider>();
-            if (col != null)
-                col.enabled = closed;
+        foreach (Collider collider in colliders)
+            collider.enabled = closed;
 
-            if (rend == null && col == null)
-                door.SetActive(closed);
-        }
+        if (renderers.Length == 0 && colliders.Length == 0)
+            door.SetActive(closed);
     }
 }

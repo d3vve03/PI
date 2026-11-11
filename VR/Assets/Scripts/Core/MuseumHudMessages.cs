@@ -4,10 +4,10 @@ namespace MuseumGame
     public static class MuseumHudMessages
     {
         // 1. Game start and arrival at the lobby.
-        public const string IntroObjective = "Encontra Dom Pedro e fala com ele.";
+        public const string IntroObjective = "Encontra D. Pedro e fala com ele.";
 
-        // 2. Dom Pedro's introduction, shown line by line.
-        public const string DomPedro = "Dom Pedro";
+        // 2. D. Pedro's introduction, shown line by line.
+        public const string DomPedro = "D. Pedro";
         public static readonly string[] DomPedroIntroduction =
         {
             "Bem-vindo ao Museu Soares dos Reis.",
@@ -15,12 +15,19 @@ namespace MuseumGame
             "Recupera-as ao resolver os desafios de cada sala.",
             "Começa pela Sala da Reconstrução."
         };
+        public static readonly string[] DomPedroThanksDialogue =
+        {
+            "Obrigado por recuperares as placas perdidas.",
+            "Graças à tua ajuda, a coleção do Museu Soares dos Reis está completa."
+        };
 
         // 3. After the introduction and while entering the Reconstruction Room.
         public const string AfterIntroObjective = "Recupera a primeira placa na Sala da Reconstrução.";
         public const string Room2Objective = "Resolve o puzzle e coloca as cartas no sítio para recuperar a placa desaparecida.";
+        public const string Room2CardsHint = "Aponta para uma carta e mantém Grip premido para a pegar. Larga-a no espaço correspondente.";
         public const string PaintingPuzzleEnterPrompt = "Prime B/Y ou Menu para abrir o puzzle.";
         public const string PaintingPuzzleExitPrompt = "Prime B/Y ou Menu para fechar o puzzle.";
+        public const string PaintingPuzzleDragHint = "Mantém o gatilho premido para arrastar as peças.";
         public const string PaintingRestored = "Quadro restaurado!";
 
         // 4. Completion of the Reconstruction Room and opening the Route of Echoes.
@@ -41,10 +48,20 @@ namespace MuseumGame
         public const string Room4EntryPrompt = "Mantém o olhar no quadro para entrar e recuperar a peça escondida.";
         public const string Room4Objective = "Explora o interior do quadro e recupera a peça escondida.";
         public const string Room4EntryStatus = "Olha para a peça e prime o gatilho do comando para a recuperar.";
-        public const string Room4CompleteObjective = "A peça foi recuperada. Regressa à sala inicial do museu.";
+        public const string Room4CompleteObjective = "A peça foi recuperada. Avança para a última sala.";
 
-        // 7. Final return to the lobby after all challenges.
-        public const string FinalObjective = "Regressa ao lobby e coloca as placas na coleção principal.";
+        // 7. Final room: receive the last plaque from the Desterrado statue.
+        public const string Desterrado = "O Desterrado";
+        public static readonly string[] DesterradoRewardDialogue =
+        {
+            "Obrigada por ajudares a encontrar as peças perdidas.",
+            "Como recompensa, aqui tens a última peça!"
+        };
+        public const string LastRoomObjective = "Interage com o Desterrado usando Grip para receber a última peça.";
+
+        // 8. Final return to the lobby after all challenges.
+        public const string FinalObjective = "Fala com D. Pedro para receber o agradecimento final.";
+        public const string CollectionComplete = "As quatro peças foram recuperadas. Fala com D. Pedro.";
         public const string Finished = "Coleção restaurada. Obrigado pela tua ajuda!";
 
         // General fallback and interaction prompts.

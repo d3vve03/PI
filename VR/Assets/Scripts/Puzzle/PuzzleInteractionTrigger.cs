@@ -2,6 +2,7 @@ using UnityEngine.InputSystem;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using MuseumGame;
 using MuseumGame.UI;
 using System.Collections.Generic;
 using XRCommonUsages = UnityEngine.XR.CommonUsages;
@@ -55,6 +56,7 @@ public class PuzzleInteractionTrigger : MonoBehaviour
 
     private bool _playerInRange;
     private bool _puzzleOpen;
+    private string _activeHudPrompt;
     private RigidbodyConstraints _savedConstraints;
     private bool _savedKinematic;
     private bool _savedCharacterControllerEnabled;
@@ -75,7 +77,6 @@ public class PuzzleInteractionTrigger : MonoBehaviour
         if (puzzleManager != null)
             puzzleManager.onPuzzleComplete.AddListener(OnPuzzleCompleted);
 
-        EnsurePromptUI();
         SetPromptVisible(false);
 
         if (playerModelRoot != null)
@@ -86,6 +87,8 @@ public class PuzzleInteractionTrigger : MonoBehaviour
 
     private void OnDestroy()
     {
+        SetPromptVisible(false);
+
         if (puzzleManager != null)
             puzzleManager.onPuzzleComplete.RemoveListener(OnPuzzleCompleted);
     }
@@ -163,6 +166,8 @@ public class PuzzleInteractionTrigger : MonoBehaviour
             SetPlayerVisible(false);
 
         puzzleManager?.EnterPuzzleMode();
+
+        MuseumHud.EnsureExists()?.SetStatus(MuseumGame.MuseumHudMessages.PaintingPuzzleDragHint);
 
         if (showExitPromptWhilePuzzleOpen)
             ShowPrompt(MuseumGame.MuseumHudMessages.PaintingPuzzleExitPrompt);
@@ -397,21 +402,17 @@ public class PuzzleInteractionTrigger : MonoBehaviour
 
     private void ShowPrompt(string text)
     {
-        EnsurePromptUI();
-        if (promptText != null) promptText.text = text;
-        UpdatePromptPlacement(true);
-        SetPromptVisible(true);
+        _activeHudPrompt = text;
+        MuseumHud.EnsureExists()?.SetStatus(text, autoHide: false);
     }
 
     private void SetPromptVisible(bool v)
     {
-        if (v)
+        if (!v && !string.IsNullOrWhiteSpace(_activeHudPrompt))
         {
-            EnsurePromptUI();
-            UpdatePromptPlacement(true);
+            MuseumHud.Instance?.ClearStatusIfCurrent(_activeHudPrompt);
+            _activeHudPrompt = null;
         }
-
-        if (promptUI != null) promptUI.SetActive(v);
     }
 
     private void EnsurePromptUI()

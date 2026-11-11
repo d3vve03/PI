@@ -126,10 +126,21 @@ public class CirclePuzzleManager : MonoBehaviour
     {
         int openedDoors = 0;
         Transform[] transforms = Resources.FindObjectsOfTypeAll<Transform>();
+        Transform finalRoom = GameObject.Find("Sala 5 - 1.13")?.transform;
+        Transform lobby = GameObject.Find("Lobby 1.1")?.transform;
 
         foreach (Transform current in transforms)
         {
             if (current == null || !current.gameObject.scene.isLoaded || !IsDoorLeaf(current.name))
+                continue;
+
+            bool lastRoomDoorToLobby = finalRoom != null &&
+                                       current.name == "To 1.1_Leaf" &&
+                                       current.IsChildOf(finalRoom);
+            bool lobbyDoorToLastRoom = lobby != null &&
+                                       current.name == "To 1.13_Leaf" &&
+                                       current.IsChildOf(lobby);
+            if (lastRoomDoorToLobby || lobbyDoorToLastRoom)
                 continue;
 
             foreach (Renderer renderer in current.GetComponentsInChildren<Renderer>(true))

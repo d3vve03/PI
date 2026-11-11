@@ -12832,6 +12832,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8193568120708366862}
+  - component: {fileID: 9000000000000000100}
   m_Layer: 0
   m_Name: Sala 5 - 1.13
   m_TagString: Untagged
@@ -12839,6 +12840,20 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &9000000000000000100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8663871595560400800}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c5931d257974624af0c64d7da4d938c, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MuseumGame.LastRoomRewardController
+  entryTriggerSize: {x: 3.4, y: 2.4, z: 5}
+  entryTriggerCenter: {x: 0, y: 1.2, z: 0}
 --- !u!4 &8193568120708366862
 Transform:
   m_ObjectHideFlags: 0

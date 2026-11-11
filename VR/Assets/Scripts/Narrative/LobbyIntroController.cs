@@ -47,6 +47,7 @@ namespace MuseumGame.Narrative
         public UnityEvent onIntroFinished;
 
         private bool introCompleted;
+        private bool finalDialogueEnabled;
         private MuseumRoom room2Room;
         private PuzzleManager puzzleManager;
 
@@ -82,7 +83,13 @@ namespace MuseumGame.Narrative
                 introDialogue.onDialogueFinished.AddListener(HandleIntroFinished);
 
             if (MuseumGameManager.Instance != null)
+            {
                 MuseumGameManager.Instance.RoomCompleted += HandleRoomCompleted;
+                MuseumGameManager.Instance.GameCompleted += HandleGameCompleted;
+            }
+
+            if (introDialogue != null)
+                introDialogue.onDialogueFinished.AddListener(HandleFinalDialogueFinished);
 
             if (startDialogueAutomatically)
                 BeginIntro();
@@ -94,7 +101,13 @@ namespace MuseumGame.Narrative
                 introDialogue.onDialogueFinished.RemoveListener(HandleIntroFinished);
 
             if (MuseumGameManager.Instance != null)
+            {
                 MuseumGameManager.Instance.RoomCompleted -= HandleRoomCompleted;
+                MuseumGameManager.Instance.GameCompleted -= HandleGameCompleted;
+            }
+
+            if (introDialogue != null)
+                introDialogue.onDialogueFinished.RemoveListener(HandleFinalDialogueFinished);
         }
 
         public void BeginIntro()
@@ -134,6 +147,33 @@ namespace MuseumGame.Narrative
             if (MuseumGameManager.Instance != null)
                 MuseumGameManager.Instance.SetObjective(MuseumHudMessages.Room2CompletedObjective);
 
+        }
+
+        private void HandleGameCompleted()
+        {
+            if (introDialogue == null)
+                ResolveReferences();
+
+            if (introDialogue == null)
+            {
+                Debug.LogWarning("[LobbyIntro] Could not find D. Pedro's dialogue for the final thank-you.", this);
+                return;
+            }
+
+            introDialogue.oneShot = true;
+            introDialogue.ConfigureDialogue(MuseumHudMessages.DomPedro, MuseumHudMessages.DomPedroThanksDialogue);
+            finalDialogueEnabled = true;
+            MuseumGameManager.Instance?.SetObjective(MuseumHudMessages.FinalObjective);
+        }
+
+        private void HandleFinalDialogueFinished()
+        {
+            if (!finalDialogueEnabled)
+                return;
+
+            finalDialogueEnabled = false;
+            MuseumGameManager.Instance?.SetObjective(MuseumHudMessages.Finished);
+            MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Finished);
         }
 
         private void ResolveReferences()

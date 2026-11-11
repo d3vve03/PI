@@ -13,7 +13,11 @@ namespace MuseumGame.Narrative
     public class SimpleDialogueTrigger : MonoBehaviour
     {
         [Header("Dialogue")]
-        private string[] lines => MuseumHudMessages.DomPedroIntroduction;
+        public string speakerName = MuseumHudMessages.DomPedro;
+        public string[] dialogueLines;
+        private string[] lines => dialogueLines != null && dialogueLines.Length > 0
+            ? dialogueLines
+            : MuseumHudMessages.DomPedroIntroduction;
 
         [Header("UI")]
         public GameObject dialoguePanel;
@@ -49,15 +53,15 @@ namespace MuseumGame.Narrative
         public bool completeRoomAfterDialogue;
 
         [Header("Events")]
-        public UnityEvent onDialogueStarted;
-        public UnityEvent onDialogueFinished;
+        public UnityEvent onDialogueStarted = new UnityEvent();
+        public UnityEvent onDialogueFinished = new UnityEvent();
 
         private int currentLineIndex;
         private bool dialogueOpen;
         private bool playerInside;
         private bool hasFinishedOnce;
+        private bool interactionHudHintVisible;
         private Transform playerTransform;
-        private GameObject interactionHintPanel;
 
         void Awake()
         {
@@ -114,15 +118,16 @@ namespace MuseumGame.Narrative
 
             RefreshInteractionHint();
 
-            bool hintVisible = interactionHintPanel != null
-                ? interactionHintPanel.activeInHierarchy
-                : interactionHintText != null && interactionHintText.gameObject.activeInHierarchy;
-
-            if (keepUiInFrontOfCamera && dialoguePanel != null && (dialogueOpen || hintVisible))
+            if (keepUiInFrontOfCamera && dialoguePanel != null && dialogueOpen)
             {
                 Canvas canvas = dialoguePanel.GetComponentInParent<Canvas>();
                 ConfigureDialogueCanvas(canvas, false);
             }
+        }
+
+        void OnDisable()
+        {
+            ClearInteractionHudHint();
         }
 
         void OnTriggerEnter(Collider other)
@@ -175,7 +180,9 @@ namespace MuseumGame.Narrative
             }
 
             if (speakerText != null)
-                speakerText.text = MuseumHudMessages.DomPedro;
+                speakerText.text = string.IsNullOrWhiteSpace(speakerName)
+                    ? MuseumHudMessages.DomPedro
+                    : speakerName;
 
             if (promptText != null)
                 promptText.text = MuseumHudMessages.DialogueContinue;
@@ -248,6 +255,19 @@ namespace MuseumGame.Narrative
             RefreshInteractionHint();
         }
 
+        public void ConfigureDialogue(string newSpeakerName, string[] newLines, bool resetOneShot = true)
+        {
+            if (dialogueOpen)
+                FinishDialogue();
+
+            speakerName = newSpeakerName;
+            dialogueLines = newLines;
+            if (resetOneShot)
+                hasFinishedOnce = false;
+
+            RefreshInteractionHint();
+        }
+
         private void ResolveUiReferences()
         {
             if (!autoResolveUiReferences)
@@ -314,13 +334,6 @@ namespace MuseumGame.Narrative
                 Transform promptTransform = dialoguePanel.transform.Find("PromptText");
                 if (promptTransform != null)
                     promptText = promptTransform.GetComponent<Text>();
-            }
-
-            if (interactionHintText == null)
-            {
-                GameObject hint = GameObject.Find("DialogueHintText");
-                if (hint != null)
-                    interactionHintText = hint.GetComponent<Text>();
             }
 
             if (dialoguePanel != null)
@@ -398,7 +411,6 @@ namespace MuseumGame.Narrative
             }
 
             EnsurePromptText();
-            EnsureInteractionHintText();
         }
 
         private void EnsurePromptText()
@@ -432,115 +444,31 @@ namespace MuseumGame.Narrative
             }
         }
 
-        private void EnsureInteractionHintText()
-        {
-            Transform canvasTransform = dialoguePanel != null ? dialoguePanel.transform.parent : null;
-            if (canvasTransform == null)
-                return;
-
-            interactionHintPanel = EnsureInteractionHintPanel(canvasTransform);
-
-            if (interactionHintText == null)
-            {
-                Transform existingHint = interactionHintPanel.transform.Find("DialogueHintText");
-
-                if (existingHint == null)
-                {
-                    Transform legacyHint = canvasTransform.Find("DialogueHintText");
-                    if (legacyHint != null)
-                    {
-                        existingHint = legacyHint;
-                        existingHint.SetParent(interactionHintPanel.transform, false);
-                    }
-                }
-
-                if (existingHint == null)
-                {
-                    GameObject hint = new GameObject("DialogueHintText");
-                    hint.transform.SetParent(interactionHintPanel.transform, false);
-                    interactionHintText = hint.AddComponent<Text>();
-                }
-                else
-                {
-                    interactionHintText = existingHint.GetComponent<Text>();
-                    if (interactionHintText == null)
-                        interactionHintText = existingHint.gameObject.AddComponent<Text>();
-                }
-            }
-            else if (interactionHintText.transform.parent != interactionHintPanel.transform)
-            {
-                interactionHintText.transform.SetParent(interactionHintPanel.transform, false);
-            }
-
-            interactionHintText.text = MuseumHudMessages.DialogueInteract;
-            interactionHintText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            interactionHintText.color = Color.white;
-            interactionHintText.fontSize = 34;
-            interactionHintText.fontStyle = FontStyle.Bold;
-            interactionHintText.alignment = TextAnchor.MiddleCenter;
-            interactionHintText.horizontalOverflow = HorizontalWrapMode.Wrap;
-            interactionHintText.verticalOverflow = VerticalWrapMode.Overflow;
-
-            RectTransform rect = interactionHintText.GetComponent<RectTransform>();
-            if (rect != null)
-            {
-                rect.anchorMin = Vector2.zero;
-                rect.anchorMax = Vector2.one;
-                rect.pivot = new Vector2(0.5f, 0.5f);
-                rect.offsetMin = new Vector2(28f, 12f);
-                rect.offsetMax = new Vector2(-28f, -12f);
-            }
-
-            Outline outline = interactionHintText.GetComponent<Outline>();
-            if (outline == null)
-                outline = interactionHintText.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.65f);
-            outline.effectDistance = new Vector2(1f, -1f);
-        }
-
-        private GameObject EnsureInteractionHintPanel(Transform canvasTransform)
-        {
-            Transform panelTransform = canvasTransform.Find("DialogueHintPanel");
-            GameObject panel = panelTransform != null ? panelTransform.gameObject : new GameObject("DialogueHintPanel");
-            panel.transform.SetParent(canvasTransform, false);
-
-            Image image = panel.GetComponent<Image>();
-            if (image == null)
-                image = panel.AddComponent<Image>();
-            image.color = new Color(0.04f, 0.05f, 0.07f, 0.86f);
-
-            RectTransform panelRect = panel.GetComponent<RectTransform>();
-            if (panelRect != null)
-            {
-                panelRect.anchorMin = new Vector2(0.5f, 0.5f);
-                panelRect.anchorMax = new Vector2(0.5f, 0.5f);
-                panelRect.pivot = new Vector2(0.5f, 0.5f);
-                panelRect.anchoredPosition = new Vector2(0f, -178f);
-                panelRect.sizeDelta = new Vector2(760f, 116f);
-            }
-
-            Outline outline = panel.GetComponent<Outline>();
-            if (outline == null)
-                outline = panel.AddComponent<Outline>();
-            outline.effectColor = new Color(0f, 0f, 0f, 0.55f);
-            outline.effectDistance = new Vector2(2f, -2f);
-
-            return panel;
-        }
-
         private void RefreshInteractionHint()
         {
-            if (interactionHintText == null)
+            bool isDomPedroDialogue = speakerName == MuseumHudMessages.DomPedro &&
+                                      gameObject.name == "QuadroDomPedro";
+            bool showHint = isDomPedroDialogue && !dialogueOpen &&
+                            (!oneShot || !hasFinishedOnce) && CanInteractWithPlayer();
+            if (showHint && !interactionHudHintVisible)
+            {
+                MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.DialogueInteract, autoHide: false);
+                interactionHudHintVisible = true;
+            }
+            else if (!showHint)
+            {
+                ClearInteractionHudHint();
+            }
+
+        }
+
+        private void ClearInteractionHudHint()
+        {
+            if (!interactionHudHintVisible)
                 return;
 
-            bool showHint = !dialogueOpen && (!oneShot || !hasFinishedOnce) && CanInteractWithPlayer();
-            if (interactionHintPanel != null)
-                interactionHintPanel.SetActive(showHint);
-            else
-                interactionHintText.gameObject.SetActive(showHint);
-
-            if (showHint && dialoguePanel != null)
-                ConfigureDialogueCanvas(dialoguePanel.GetComponentInParent<Canvas>(), true);
+            MuseumHud.Instance?.ClearStatusIfCurrent(MuseumHudMessages.DialogueInteract);
+            interactionHudHintVisible = false;
         }
 
         private bool CanInteractWithPlayer()

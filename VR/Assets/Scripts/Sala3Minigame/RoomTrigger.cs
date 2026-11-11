@@ -27,6 +27,7 @@ public class RoomTrigger : MonoBehaviour
         {
             case MuseumRoomId.Reconstruction:
                 MuseumGameManager.Instance?.SetObjective(MuseumHudMessages.Room2Objective);
+                MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Room2CardsHint);
                 break;
 
             case MuseumRoomId.Conversations:

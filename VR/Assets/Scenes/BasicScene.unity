@@ -9295,6 +9295,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 131519430747198333, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
+      propertyPath: m_Enabled
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 338962835239772486, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 2147483647
@@ -9332,6 +9336,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 8300000, guid: 1cce0faf7ce0b4d0798681be2781a9cb, type: 3}
     - target: {fileID: 526576006210406127, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
+      propertyPath: autorretratoDialogue
+      value: 
+      objectReference: {fileID: 8300000, guid: d6c0506dc277d4bd28678fca0c9b439a, type: 3}
+    - target: {fileID: 526576006210406127, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
       propertyPath: minigameIntroDialogue
       value: 
       objectReference: {fileID: 8300000, guid: eb162c005312e41dba9a9e24e2ff1a89, type: 3}
@@ -9353,7 +9361,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 9da792f5880e600708b5eaee44b9222f, type: 2}
     - target: {fileID: 771674238785719274, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 771674238785719274, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -9473,7 +9481,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 9da792f5880e600708b5eaee44b9222f, type: 2}
     - target: {fileID: 1573320043162656554, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1573320043162656554, guid: 0e6f70b05c6384a048df644a2274d803, type: 3}
       propertyPath: m_StaticEditorFlags
