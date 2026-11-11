@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using MuseumGame;
 
 public class PaintingInteractable : MonoBehaviour
 {
@@ -71,11 +72,12 @@ public class PaintingInteractable : MonoBehaviour
             yield break;
         }
 
-        _audio.clip = clueAudio;
-        _audio.Play();
+        int playbackId = MuseumVoiceAudio.Play(_audio, clueAudio);
 
-        yield return new WaitForSeconds(clueAudio.length);
-        _isPlaying = false; 
+        while (MuseumVoiceAudio.IsPlaying(_audio, playbackId))
+            yield return null;
+
+        _isPlaying = false;
     }
 
     private void OnCorrectInteraction()

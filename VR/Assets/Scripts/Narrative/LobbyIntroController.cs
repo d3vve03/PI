@@ -11,7 +11,6 @@ namespace MuseumGame.Narrative
         public MuseumRoom lobbyRoom;
         public SimpleDialogueTrigger introDialogue;
         public ScenePortal firstPortal;
-        public MuseumHud hud;
 
         [Header("Objectives")]
         [Header("Room 2 Setup")]
@@ -79,9 +78,6 @@ namespace MuseumGame.Narrative
 
             SetPortalEnabled(false);
 
-            if (hud != null)
-                hud.SetStatus(MuseumHudMessages.LockedPortal);
-
             if (introDialogue != null)
                 introDialogue.onDialogueFinished.AddListener(HandleIntroFinished);
 
@@ -119,9 +115,6 @@ namespace MuseumGame.Narrative
 
             SetPortalEnabled(true);
             SetPassageOpen(true);
-
-            if (hud != null)
-                hud.SetStatus(MuseumHudMessages.ReadyPortal);
 
             lobbyRoom?.MarkComplete();
             onIntroFinished?.Invoke();
@@ -168,9 +161,6 @@ namespace MuseumGame.Narrative
                 if (introDialogue == null)
                     introDialogue = FindAnyObjectByType<SimpleDialogueTrigger>();
             }
-
-            if (hud == null)
-                hud = MuseumHud.EnsureExists();
 
             if (introDialogue != null)
             {

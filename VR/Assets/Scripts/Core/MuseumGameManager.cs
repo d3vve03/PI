@@ -38,7 +38,7 @@ namespace MuseumGame
                 DontDestroyOnLoad(gameObject);
 
             MuseumHud.EnsureExists();
-            SetObjective(MuseumHudMessages.InitialObjective, forceNotify: true);
+            SetObjective(MuseumHudMessages.IntroObjective, forceNotify: true);
             NotifyPlaqueProgress();
         }
 
@@ -99,7 +99,7 @@ namespace MuseumGame
             completedRooms.Clear();
             collectedPlaques.Clear();
             gameCompleted = false;
-            SetObjective(MuseumHudMessages.InitialObjective, forceNotify: true);
+            SetObjective(MuseumHudMessages.IntroObjective, forceNotify: true);
             NotifyPlaqueProgress();
         }
 

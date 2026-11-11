@@ -5546,7 +5546,6 @@ MonoBehaviour:
   lobbyRoom: {fileID: 0}
   introDialogue: {fileID: 0}
   firstPortal: {fileID: 0}
-  hud: {fileID: 0}
   room2RootName: Sala 2 - 1.2
   room2MarkerName: Sala 2 - 1.2 Marker
   puzzleBoardName: PuzzleBoard_Sala2

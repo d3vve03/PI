@@ -93,7 +93,12 @@ public class MinigameManager : MonoBehaviour
 
         CompleteRoom();
         SetDoorsState(false);
-        SetHudStatus(MuseumHudMessages.MinigameComplete);
+        if (MuseumGameManager.Instance != null &&
+            MuseumGameManager.Instance.CollectedPlaques < MuseumGameManager.Instance.TotalPlaques)
+        {
+            MuseumGameManager.Instance.SetObjective(MuseumHudMessages.EchoesCompleteObjective);
+        }
+
         onMinigameComplete?.Invoke();
         Debug.Log("[MinigameManager] Minigame fully complete! Passage to next room unlocked.");
     }

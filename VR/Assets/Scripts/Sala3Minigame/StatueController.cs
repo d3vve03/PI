@@ -68,7 +68,7 @@ public class StatueController : MonoBehaviour
         if (CurrentState != StatueState.MinigameActive) return;
 
         CurrentState = StatueState.WaitingForFinalInteraction;
-        SetHudStatus(MuseumHudMessages.ReturnToStatue);
+        MuseumGameManager.Instance?.SetObjective(MuseumHudMessages.EchoesSequenceCompleteObjective);
         Debug.Log("[Statue] All paintings solved! Waiting for final interaction.");
     }
 
@@ -98,7 +98,6 @@ public class StatueController : MonoBehaviour
     private IEnumerator StartMinigameSequence()
     {
         CurrentState = StatueState.MinigameActive;
-        SetHudStatus(MuseumHudMessages.StatueMinigame);
         yield return PlayClipAndWait(minigameIntroDialogue);
 
         minigameManager.BeginMinigame();
@@ -117,8 +116,7 @@ public class StatueController : MonoBehaviour
     private void PlayClip(AudioClip clip)
     {
         if (clip == null) return;
-        _audio.clip = clip;
-        _audio.Play();
+        MuseumVoiceAudio.Play(_audio, clip);
     }
 
     private IEnumerator PlayClipAndWait(AudioClip clip)
@@ -126,10 +124,11 @@ public class StatueController : MonoBehaviour
         if (clip == null) yield break;
 
         _isPlaying = true;
-        _audio.clip = clip;
-        _audio.Play();
+        int playbackId = MuseumVoiceAudio.Play(_audio, clip);
 
-        yield return new WaitForSeconds(clip.length);
+        while (MuseumVoiceAudio.IsPlaying(_audio, playbackId))
+            yield return null;
+
         _isPlaying = false;
     }
 

@@ -91,7 +91,7 @@ public class GazeTeleport : MonoBehaviour
         isHovered = true;
 
         if (sceneToLoad == "ChurchScene")
-            MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Room4EntryPrompt);
+            MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Room4EntryPrompt, autoHide: false);
     }
 
     public void OnGazeExit()

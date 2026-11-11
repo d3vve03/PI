@@ -61,10 +61,11 @@ public class CirclePuzzleManager : MonoBehaviour
             ScheduleOpenAllDoorLeaves();
 
             if (MuseumGameManager.Instance != null)
+            {
                 MuseumGameManager.Instance.SetObjective(MuseumHudMessages.Room4CompleteObjective);
+                MuseumGameManager.Instance.TryCollectPlaque(MuseumRoomId.Lights);
+            }
 
-            MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Room4CompleteStatus);
-            
             // Find the player
             GameObject player = GameObject.FindGameObjectWithTag("Player");
             

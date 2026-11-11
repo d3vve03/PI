@@ -25,13 +25,16 @@ namespace MuseumGame
         public float hudRecenterCooldown = 0.45f;
 
         [Header("Visibility")]
-        public float hudVisibleDuration = 200f;
+        public float hudVisibleDuration = 0f;
+        public float statusVisibleDuration = 5f;
 
         private bool subscribed;
         private Canvas hudCanvas;
         private CanvasGroup hudCanvasGroup;
+        private GameObject statusPanelObject;
         private float nextHudRecenterTime;
         private float nextHudHideTime = -1f;
+        private float nextStatusHideTime = -1f;
         private bool hudVisible = true;
 
         public static MuseumHud EnsureExists()
@@ -91,6 +94,7 @@ namespace MuseumGame
 
             UpdateHudPlacement(false);
             UpdateHudVisibility();
+            UpdateStatusVisibility();
         }
 
         void OnDisable()
@@ -159,21 +163,25 @@ namespace MuseumGame
 
         void ShowFinishedMessage()
         {
-            EnsureHudReferences();
-
-            if (statusText != null)
-                statusText.text = MuseumHudMessages.Finished;
-
-            ShowHud();
+            SetStatus(MuseumHudMessages.Finished);
         }
 
         public void SetStatus(string message)
+        {
+            SetStatus(message, true);
+        }
+
+        public void SetStatus(string message, bool autoHide)
         {
             EnsureHudReferences();
 
             if (statusText != null)
                 statusText.text = message;
 
+            SetStatusPanelVisible(!string.IsNullOrWhiteSpace(message));
+            nextStatusHideTime = autoHide && statusVisibleDuration > 0f && !string.IsNullOrWhiteSpace(message)
+                ? Time.time + statusVisibleDuration
+                : -1f;
             ShowHud();
         }
 
@@ -184,6 +192,8 @@ namespace MuseumGame
             if (statusText != null)
                 statusText.text = string.Empty;
 
+            nextStatusHideTime = -1f;
+            SetStatusPanelVisible(false);
             ShowHud();
         }
 
@@ -192,7 +202,11 @@ namespace MuseumGame
             EnsureHudReferences();
 
             if (statusText != null && statusText.text == expectedMessage)
+            {
                 statusText.text = string.Empty;
+                nextStatusHideTime = -1f;
+                SetStatusPanelVisible(false);
+            }
 
             ShowHud();
         }
@@ -238,6 +252,8 @@ namespace MuseumGame
             StyleHudText(plaqueCounterText, new Vector2(32f, -94f), new Vector2(410f, 34f), 18, FontStyle.Bold, new Color(1f, 0.86f, 0.48f, 1f));
             StyleStatusText(statusText);
             hudCanvas = canvas;
+            statusPanelObject = statusPanel;
+            SetStatusPanelVisible(statusText != null && !string.IsNullOrWhiteSpace(statusText.text));
             EnsureHudVisibilityGroup();
             ApplyHudVisibility();
         }
@@ -262,6 +278,23 @@ namespace MuseumGame
             hudVisible = false;
             nextHudHideTime = -1f;
             ApplyHudVisibility();
+        }
+
+        private void UpdateStatusVisibility()
+        {
+            if (!Application.isPlaying || nextStatusHideTime < 0f || Time.time < nextStatusHideTime)
+                return;
+
+            nextStatusHideTime = -1f;
+            if (statusText != null)
+                statusText.text = string.Empty;
+            SetStatusPanelVisible(false);
+        }
+
+        private void SetStatusPanelVisible(bool visible)
+        {
+            if (statusPanelObject != null && statusPanelObject.activeSelf != visible)
+                statusPanelObject.SetActive(visible);
         }
 
         private void EnsureHudVisibilityGroup()

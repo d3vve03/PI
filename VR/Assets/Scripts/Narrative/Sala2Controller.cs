@@ -85,10 +85,7 @@ namespace MuseumGame.Narrative
             if (room2 != null)
                 room2.MarkComplete();
 
-            // 3. HUD Feedback
-            MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Room3Unlocked);
-
-            // 4. Lobby reward (unlock all pieces)
+            // 3. Lobby reward (unlock all pieces)
             if (pieceDisplay != null)
             {
                 pieceDisplay.UnlockPiece(5);
