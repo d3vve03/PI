@@ -1,6 +1,6 @@
 namespace MuseumGame
 {
-    /// <summary>Localized player-facing dialogue, objectives, and HUD messages.</summary>
+    
     public static class MuseumHudMessages
     {
         private static bool English => MuseumLanguagePreference.Current == MuseumLanguage.English;
@@ -60,7 +60,7 @@ namespace MuseumGame
         public static string Room4EntryStatus => Text("Olha para a peça e prime o gatilho do comando para a recuperar.", "Look at the piece and press the controller trigger to recover it.");
         public static string Room4CompleteObjective => Text("A peça foi recuperada. Avança para a última sala.", "Piece recovered. Continue to the final room.");
 
-        public static string Desterrado => Text("O Desterrado", "The Exile");
+        public static string Desterrado => Text("O Desterrado", "O Desterrado");
         public static string[] DesterradoRewardDialogue => English
             ? new[]
             {
@@ -72,7 +72,7 @@ namespace MuseumGame
                 "Obrigada por ajudares a encontrar as peças perdidas.",
                 "Como recompensa, aqui tens a última peça!"
             };
-        public static string LastRoomObjective => Text("Interage com o Desterrado usando Grip para receber a última peça.", "Press Grip to speak to the Exile and receive the last plaque.");
+        public static string LastRoomObjective => Text("Interage com o Desterrado usando Grip para receber a última peça.", "Press Grip to speak to the 'Desterrado' and receive the last plaque.");
 
         public static string FinalObjective => Text("Fala com D. Pedro para receber o agradecimento final.", "Speak to D. Pedro to hear his final thanks.");
         public static string CollectionComplete => Text("As quatro peças foram recuperadas. Fala com D. Pedro.", "All four pieces have been recovered. Speak to D. Pedro.");

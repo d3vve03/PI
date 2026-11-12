@@ -501,9 +501,9 @@ public class PuzzleInteractionTrigger : MonoBehaviour
         VRUiPlacement.PlaceInFrontOfCamera(_promptCanvas.transform, promptDistance, promptOffset, promptFollowSpeed, snap);
     }
 
-    // ─────────────────────────────────────────────
-    // Public
-    // ─────────────────────────────────────────────
+    
+    
+    
 
     public void ForceClose()
     {

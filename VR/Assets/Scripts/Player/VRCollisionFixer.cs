@@ -42,14 +42,14 @@ public class VRCollisionFixer : MonoBehaviour
     {
         if (_xrOrigin == null || _xrOrigin.Camera == null) return;
         
-        // Match the CharacterController height to the headset height
+        
         float height = Mathf.Clamp(_xrOrigin.CameraInOriginSpaceHeight, minBodyHeight, maxBodyHeight);
         _characterController.height = height;
         _characterController.radius = bodyRadius;
 
-        // Match the center of the CharacterController to the headset X and Z
+        
         Vector3 center = _xrOrigin.CameraInOriginSpacePos;
-        // Adjust Y so the capsule sits exactly on the floor
+        
         center.y = height / 2f + _characterController.skinWidth;
         _characterController.center = center;
     }

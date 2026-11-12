@@ -14,6 +14,7 @@ namespace MuseumGame
         private BoxCollider entryTrigger;
         private Transform desterrado;
         private SimpleDialogueTrigger rewardDialogue;
+        private bool playerInsideLastRoom;
         private GameObject lastRoomDoorToLobby;
         private GameObject lobbyDoorToLastRoom;
 
@@ -41,6 +42,10 @@ namespace MuseumGame
             if (!other.CompareTag("Player"))
                 return;
 
+            playerInsideLastRoom = true;
+            if (rewardDialogue != null)
+                rewardDialogue.interactionAllowed = true;
+
             MuseumGameManager manager = MuseumGameManager.Instance;
             if (manager == null)
                 return;
@@ -53,6 +58,16 @@ namespace MuseumGame
             }
 
             manager.SetObjective(MuseumHudMessages.LastRoomObjective);
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (!other.CompareTag("Player"))
+                return;
+
+            playerInsideLastRoom = false;
+            if (rewardDialogue != null)
+                rewardDialogue.interactionAllowed = false;
         }
 
         private void OnDestroy()
@@ -89,6 +104,10 @@ namespace MuseumGame
 
             rewardDialogue.speakerName = MuseumHudMessages.Desterrado;
             rewardDialogue.dialogueLines = MuseumHudMessages.DesterradoRewardDialogue;
+            rewardDialogue.interactionAllowed = playerInsideLastRoom;
+            rewardDialogue.requirePlayerTrigger = false;
+            rewardDialogue.xrActivationDistance = 2.5f;
+            rewardDialogue.keyboardActivationDistance = 2.5f;
             rewardDialogue.oneShot = true;
             rewardDialogue.onDialogueFinished.RemoveListener(OnRewardDialogueFinished);
             rewardDialogue.onDialogueFinished.AddListener(OnRewardDialogueFinished);

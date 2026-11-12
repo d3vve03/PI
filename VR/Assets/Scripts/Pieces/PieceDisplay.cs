@@ -17,16 +17,16 @@ public class PieceDisplay : MonoBehaviour
 
     void Start()
     {
-        // Se o array não estiver configurado, cria com tudo true
+        
         if (piecesUnlocked == null || piecesUnlocked.Length != materials.Length)
         {
             piecesUnlocked = new bool[materials.Length];
             for (int i = 0; i < piecesUnlocked.Length; i++)
                 piecesUnlocked[i] = true;
         }
-        // NÃO reinicializa — usa o que está no Inspector
+        
 
-        // Inicializa o estado com base nos progressos guardados no MuseumGameManager
+        
         if (MuseumGame.MuseumGameManager.Instance != null)
         {
             InitializeFromGameManager();

@@ -11,10 +11,10 @@ public class CirclePuzzleManager : MonoBehaviour
     
     private int activatedCount = 0;
     
-    // We use this static variable to remember that the player just beat the puzzle
+    
     public static bool justCompletedPuzzle = false;
 
-    // Use a static constructor to hook into sceneLoaded so it survives scene changes
+    
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Initialize()
     {
@@ -23,21 +23,21 @@ public class CirclePuzzleManager : MonoBehaviour
 
     void Start()
     {
-        // Force to 1 to avoid Unity Inspector old saved values overriding it
+        
         totalCircles = 1;
 
-        // Find ALL interactors, even if they are currently turned off by the simulator!
+        
         var interactors = Resources.FindObjectsOfTypeAll<UnityEngine.XR.Interaction.Toolkit.Interactors.XRRayInteractor>();
         foreach (var interactor in interactors)
         {
-            // We only want to modify interactors that are part of this scene (not prefabs in the project)
+            
             if (interactor.gameObject.scene.isLoaded)
             {
                 interactor.maxRaycastDistance = 100f;
 
-                // IMPORTANT: We do not set the sphereCastRadius high here!
-                // If it is too big, the ray immediately hits your own VR body/UI and stops at 0 distance!
-                // So we ensure it is small enough to pass through your own colliders.
+                
+                
+                
                 interactor.sphereCastRadius = 0.1f;
             }
         }
@@ -54,10 +54,10 @@ public class CirclePuzzleManager : MonoBehaviour
             return;
         }
 
-        // If we just loaded BasicScene after beating the puzzle
+        
         if (justCompletedPuzzle && scene.name == "BasicScene")
         {
-            justCompletedPuzzle = false; // Reset the flag
+            justCompletedPuzzle = false; 
             ScheduleOpenAllDoorLeaves();
 
             if (MuseumGameManager.Instance != null)
@@ -66,16 +66,16 @@ public class CirclePuzzleManager : MonoBehaviour
                 MuseumGameManager.Instance.TryCollectPlaque(MuseumRoomId.Lights);
             }
 
-            // Find the player
+            
             GameObject player = GameObject.FindGameObjectWithTag("Player");
             
-            // Try to find the Room 4 location markers from your project
+            
             GameObject room4Marker = GameObject.Find("Sala 4 - 1.5 Marker");
             if (room4Marker == null) room4Marker = GameObject.Find("Sala 4 - 1.5/Sala 4 - 1.5 Marker");
             if (room4Marker == null) room4Marker = GameObject.Find("Sala 4 - 1.5");
             if (room4Marker == null)
             {
-                // Fallback: search all objects for the name
+                
                 foreach (var obj in Resources.FindObjectsOfTypeAll<Transform>())
                 {
                     if (obj.name.Contains("Sala 4") && obj.name.Contains("Marker") && obj.gameObject.scene.isLoaded)
@@ -90,13 +90,13 @@ public class CirclePuzzleManager : MonoBehaviour
             {
                 Debug.Log("[CirclePuzzleManager] Teleporting player to Room 4!");
                 
-                // Teleport the entire XR Origin
+                
                 player.transform.position = room4Marker.transform.position;
                 
-                // Set the orientation to match the marker's rotation
+                
                 player.transform.rotation = room4Marker.transform.rotation;
                 
-                // Add a very slight height boost just to avoid clipping into the floor
+                
                 player.transform.position += Vector3.up * 0.05f; 
             }
             else
@@ -176,7 +176,7 @@ public class CirclePuzzleManager : MonoBehaviour
         {
             Debug.Log("All circles activated! Teleporting...");
             
-            // Set the flag before loading so the next scene knows to teleport us to Room 4
+            
             justCompletedPuzzle = true;
             SceneManager.LoadScene(sceneToLoad);
         }

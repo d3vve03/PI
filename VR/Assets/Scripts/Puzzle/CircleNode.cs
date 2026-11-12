@@ -15,15 +15,15 @@ public class CircleNode : MonoBehaviour
 
     void Start()
     {
-        // We no longer rely on the XR Toolkit's finicky raycasts or colliders.
-        // We will just use math to see if the player is looking at the sphere!
+        
+        
     }
 
     private bool wasTriggerPressedLastFrame = false;
 
     void Update()
     {
-        // Custom Math-based Line of Sight Check (flawless, infinite distance, ignores overlapping colliders)
+        
         bool isLooking = false;
 
         if (Camera.main != null)
@@ -37,7 +37,7 @@ public class CircleNode : MonoBehaviour
             }
         }
 
-        // Universal VR Trigger Check (Works for both left and right controllers without Inspector setup)
+        
         bool isTriggerPressed = false;
         var devices = new System.Collections.Generic.List<UnityEngine.XR.InputDevice>();
         UnityEngine.XR.InputDevices.GetDevicesWithCharacteristics(UnityEngine.XR.InputDeviceCharacteristics.Controller, devices);
@@ -53,7 +53,7 @@ public class CircleNode : MonoBehaviour
         bool triggerPressedThisFrame = isTriggerPressed && !wasTriggerPressedLastFrame;
         wasTriggerPressedLastFrame = isTriggerPressed;
 
-        // Check if the player is looking, it's not activated yet, and they press the VR trigger (or 'G' on keyboard as fallback)
+        
         bool keyboardFallback = Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame;
 
         if (isLooking && !isActivated && (triggerPressedThisFrame || keyboardFallback))
@@ -62,7 +62,7 @@ public class CircleNode : MonoBehaviour
         }
     }
 
-    // For actual VR Headsets (Trigger/Grip button) instead of the keyboard
+    
     public void OnVRSelect()
     {
         if (!isActivated)
@@ -75,10 +75,10 @@ public class CircleNode : MonoBehaviour
     {
         isActivated = true;
 
-        // Turn the circle green
+        
         GetComponent<Renderer>().material.color = Color.green;
 
-        // Tell the manager we activated one!
+        
         if (puzzleManager != null)
         {
             puzzleManager.OnCircleActivated();

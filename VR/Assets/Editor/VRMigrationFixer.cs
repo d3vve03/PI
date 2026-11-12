@@ -11,7 +11,7 @@ public class VRMigrationFixer : EditorWindow
         Scene currentScene = EditorSceneManager.GetActiveScene();
         bool changed = false;
 
-        // 1. Replace XR Origin
+        
         GameObject oldRig = GameObject.Find("XR Origin (XR Rig)");
         if (oldRig != null)
         {
@@ -28,7 +28,7 @@ public class VRMigrationFixer : EditorWindow
             changed = true;
         }
 
-        // We check if the new one already exists
+        
         GameObject existingRig = GameObject.Find("Complete XR Origin Set Up Variant") ?? GameObject.Find("Complete XR Origin Set Up Hands Variant");
         if (existingRig == null)
         {
@@ -42,7 +42,7 @@ public class VRMigrationFixer : EditorWindow
                     Undo.RegisterCreatedObjectUndo(newRig, "Instantiate Complete XR Origin");
                     Debug.Log("[VR Migration] Instantiated 'Complete XR Origin Set Up Variant'. Locomotion is now ready!");
 
-                    // Attempt to find the lobby spawn point to prevent spawning outside
+                    
                     GameObject lobbySpawn = GameObject.Find("Lobby 1.1 Marker");
                     if (lobbySpawn != null)
                     {
@@ -64,7 +64,7 @@ public class VRMigrationFixer : EditorWindow
             Debug.Log("[VR Migration] A 'Complete XR Origin' is already in the scene.");
         }
 
-        // 3. Add Collision Fixer to the Rig
+        
         if (existingRig != null)
         {
             if (existingRig.GetComponent<VRCollisionFixer>() == null)
@@ -83,7 +83,7 @@ public class VRMigrationFixer : EditorWindow
             }
         }
 
-        // 4. Remove Desktop FPS Controller to revert to pure VR
+        
         if (existingRig != null)
         {
             int missingScriptsRemoved = GameObjectUtility.RemoveMonoBehavioursWithMissingScript(existingRig);
@@ -102,7 +102,7 @@ public class VRMigrationFixer : EditorWindow
             }
         }
 
-        // 5. Restore Missing Narrative & Game Managers (This handles opening the door after Dialogue)
+        
         MuseumGame.MuseumGameManager gameManager = FindFirstObjectByType<MuseumGame.MuseumGameManager>();
         MuseumGame.Narrative.LobbyIntroController introController = FindFirstObjectByType<MuseumGame.Narrative.LobbyIntroController>();
 
@@ -126,13 +126,13 @@ public class VRMigrationFixer : EditorWindow
                 introController = Undo.AddComponent<MuseumGame.Narrative.LobbyIntroController>(managerObj);
                 Debug.Log("[VR Migration] Restored missing LobbyIntroController (This opens the door after D. Pedro's dialogue).");
 
-                // Set the default required player name to the XR Origin so the script can find it
+                
                 introController.playerName = "Complete XR Origin Set Up Variant";
             }
             changed = true;
         }
 
-        // 2. Add VRPuzzlePiece to all puzzle pieces
+        
         PuzzlePiece[] pieces = FindObjectsByType<PuzzlePiece>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         int addedCount = 0;
         foreach (var piece in pieces)

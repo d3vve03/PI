@@ -537,7 +537,7 @@ namespace MuseumGame
             text.alignment = TextAnchor.UpperLeft;
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Overflow;
-            text.raycastTarget = false; // Prevent text from blocking VR rays
+            text.raycastTarget = false; 
 
             RectTransform rect = text.GetComponent<RectTransform>();
             if (rect == null)

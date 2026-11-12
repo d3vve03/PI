@@ -254,8 +254,8 @@ public class MinigameManager : MonoBehaviour
                 SetDoorLeafState(door, closed);
         }
 
-        // Resolve and set both sides of the Sala 3–Sala 4 passage directly.
-        // The next room can be inactive when the manager first builds its door list.
+        
+        
         SetNamedDoorLeafState(currentRoomName, currentRoomDoorLeafName, closed);
         SetNamedDoorLeafState(nextRoomName, nextRoomDoorLeafName, closed);
     }

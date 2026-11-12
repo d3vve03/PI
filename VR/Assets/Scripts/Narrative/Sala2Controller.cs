@@ -4,10 +4,10 @@ using MuseumGame.UI;
 
 namespace MuseumGame.Narrative
 {
-    /// <summary>
-    /// Coordinates the completion of Room 2 (Reconstruction).
-    /// Opens the doors to Room 3 only when the puzzle is solved and all cards are in sockets.
-    /// </summary>
+    
+    
+    
+    
     public class Sala2Controller : MonoBehaviour
     {
         [Header("Room Identity")]
@@ -33,16 +33,16 @@ namespace MuseumGame.Narrative
 
         private void Start()
         {
-            // Ensure doors are initially closed
+            
             SetDoorsState(true);
 
-            // Subscribe to Painting Puzzle event
+            
             if (puzzleManager != null)
                 puzzleManager.onPuzzleComplete.AddListener(OnPuzzleComplete);
             else
                 Debug.LogWarning("[Sala2Controller] PuzzleManager reference missing!");
 
-            // Subscribe to Card Socket Puzzle event
+            
             if (cardSocketPuzzle != null)
                 cardSocketPuzzle.onPuzzleCompleted.AddListener(OnCardsComplete);
             else
@@ -78,14 +78,14 @@ namespace MuseumGame.Narrative
 
         private void UnlockRoom3()
         {
-            // 1. Open the doors
+            
             SetDoorsState(false);
 
-            // 2. Notify Game System
+            
             if (room2 != null)
                 room2.MarkComplete();
 
-            // 3. Lobby reward (unlock all pieces)
+            
             if (pieceDisplay != null)
             {
                 pieceDisplay.UnlockPiece(5);

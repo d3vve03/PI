@@ -13,7 +13,7 @@ public class CartaPresa : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         grab = GetComponent<UnityEngine.XR.Interaction.Toolkit.Interactables.XRGrabInteractable>();
 
-        // Fica presa no lugar
+        
         rb.isKinematic = true;
 
         grab.selectEntered.AddListener(OnGrabbed);

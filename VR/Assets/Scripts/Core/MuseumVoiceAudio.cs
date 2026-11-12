@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MuseumGame
 {
-    /// <summary>Ensures museum voice lines and clues do not play over one another.</summary>
+    
     public static class MuseumVoiceAudio
     {
         private static AudioSource currentSource;

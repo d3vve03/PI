@@ -191,8 +191,8 @@ public class PuzzleManager : MonoBehaviour
                 _pieceMap[new Vector2Int(c, r)] = dragger;
                 _allPieces.Add(go);
 
-                // Do not add VRPuzzlePiece/XRGrabInteractable here.
-                // This puzzle is controlled by PuzzleInputHandler + PuzzleDragger raycast logic.
+                
+                
             }
         }
     }

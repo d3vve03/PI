@@ -315,8 +315,8 @@ namespace MuseumGame.Narrative
             float boardHeight = GetPuzzleBoardHeight();
             Vector3 localPosition = room2PuzzleLocalPosition;
 
-            // Puzzle pieces are generated from the board root's lower-left corner,
-            // so we offset by half width/height to visually center the assembled image.
+            
+            
             localPosition.x -= puzzleBoardWidth * 0.5f;
             localPosition.y -= boardHeight * 0.5f;
 

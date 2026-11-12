@@ -16,11 +16,11 @@ public class VRPuzzlePiece : MonoBehaviour
         _grabInteractable = GetComponent<XRGrabInteractable>();
         _rb = GetComponent<Rigidbody>();
         
-        // Puzzle pieces usually shouldn't have gravity so they don't fall to the floor
+        
         _rb.useGravity = false;
         _rb.isKinematic = true; 
 
-        // Important for VR puzzle pieces: track position but don't let physics throw them out of the room
+        
         _grabInteractable.movementType = XRBaseInteractable.MovementType.Kinematic;
 
         pieceData = GetComponent<PuzzlePiece>();
@@ -34,12 +34,12 @@ public class VRPuzzlePiece : MonoBehaviour
     {
         if (pieceData == null || pieceData.IsLocked)
         {
-            // Force drop if locked
+            
             _grabInteractable.interactionManager.SelectCancel(args.interactorObject, _grabInteractable);
             return;
         }
         
-        // Remove puzzle piece from board so we can hold it
+        
         if (_dragger != null)
         {
             _dragger.enabled = false;
@@ -50,7 +50,7 @@ public class VRPuzzlePiece : MonoBehaviour
     {
         if (pieceData == null || pieceData.IsLocked) return;
 
-        // When dropped, check if it's close enough to snap to the board
+        
         if (_dragger != null)
         {
             _dragger.StopDragging(); 

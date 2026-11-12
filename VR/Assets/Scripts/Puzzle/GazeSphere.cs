@@ -29,7 +29,7 @@ namespace MuseumGame.Puzzle
 
         void Update()
         {
-            // Universal VR Trigger Check (Works for both left and right controllers without Inspector setup)
+            
             bool isTriggerPressed = false;
             var devices = new System.Collections.Generic.List<UnityEngine.XR.InputDevice>();
             InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.Controller, devices);
@@ -45,10 +45,10 @@ namespace MuseumGame.Puzzle
             bool triggerPressedThisFrame = isTriggerPressed && !wasTriggerPressedLastFrame;
             wasTriggerPressedLastFrame = isTriggerPressed;
 
-            // Keyboard fallback just in case
+            
             bool keyboardFallback = Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame;
 
-            // If the player is looking at the sphere, hasn't activated it yet, and presses the VR Trigger
+            
             if (isGazedAt && !isAlreadyGreen && (triggerPressedThisFrame || keyboardFallback))
             {
                 TurnGreen();
@@ -69,13 +69,13 @@ namespace MuseumGame.Puzzle
         {
             isAlreadyGreen = true;
             
-            // Change the material
+            
             if (greenMaterial != null && meshRenderer != null)
             {
                 meshRenderer.material = greenMaterial;
             }
             
-            // Notify the manager
+            
             if (puzzleManager != null)
             {
                 puzzleManager.ReportSphereGreen();

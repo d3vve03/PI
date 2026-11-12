@@ -1,9 +1,9 @@
 using UnityEngine;
 
-/// <summary>
-/// Handles dragging logic for a single puzzle piece.
-/// Simplified version: now uses LOCAL space relative to the frame for all movement.
-/// </summary>
+
+
+
+
 public class PuzzleDragger : MonoBehaviour
 {
     [HideInInspector] public PuzzleManager manager;
@@ -27,14 +27,14 @@ public class PuzzleDragger : MonoBehaviour
 
         if (_sr != null) _sr.sortingOrder = 20;
 
-        // Plane in world space, facing away from the frame
+        
         Vector3 boardNormal = manager.frameTransform.forward;
         _dragPlane = new Plane(-boardNormal, transform.position);
 
         if (_dragPlane.Raycast(ray, out float dist))
         {
             Vector3 hitPointWorld = ray.GetPoint(dist);
-            // Store offset in local space to keep it scale-independent
+            
             _dragOffsetLocal = transform.localPosition - manager.frameTransform.InverseTransformPoint(hitPointWorld);
         }
     }
@@ -50,7 +50,7 @@ public class PuzzleDragger : MonoBehaviour
             
             transform.localPosition = hitPointLocal + _dragOffsetLocal;
 
-            // Smoothly align rotation to 0 (correct rotation in local space)
+            
             transform.localRotation = Quaternion.Lerp(transform.localRotation, Quaternion.identity, Time.deltaTime * 5f);
         }
     }

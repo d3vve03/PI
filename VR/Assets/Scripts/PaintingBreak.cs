@@ -2,10 +2,10 @@ using UnityEngine;
 
 public class PaintingBreak : MonoBehaviour
 {
-    // MUST be 'public GameObject'
+    
     public GameObject wholePainting;
-    public GameObject messageText;   // We will drag the Canvas here
-    public GameObject piecesGroup;   // We will drag the Puzzle Pieces here later
+    public GameObject messageText;   
+    public GameObject piecesGroup;   
 
     public void BreakArt()
     {

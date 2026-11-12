@@ -8,9 +8,9 @@ namespace Puzzle
 {
     public class PuzzleCompletionHandler : MonoBehaviour
     {
-        // ─────────────────────────────────────────────
-        // Inspector Fields
-        // ─────────────────────────────────────────────
+        
+        
+        
 
         [Header("Frame Glow")]
         [Tooltip("Renderer of the frame mesh to add emission glow to.")]
@@ -63,9 +63,9 @@ namespace Puzzle
 
         private Canvas _completionCanvas;
 
-        // ─────────────────────────────────────────────
-        // Public: called by PuzzleManager.onPuzzleComplete
-        // ─────────────────────────────────────────────
+        
+        
+        
 
         public void OnPuzzleComplete()
         {
@@ -79,41 +79,41 @@ namespace Puzzle
                 UpdateCompletionUiPlacement(false);
         }
 
-        // ─────────────────────────────────────────────
-        // Sequence
-        // ─────────────────────────────────────────────
+        
+        
+        
 
         private IEnumerator CompletionSequence()
         {
             EnsureCompletionUI();
 
-            // 1. Glow effect
+            
             if (frameRenderer != null)
                 StartCoroutine(GlowFrame());
 
-            // 2. Show UI
+            
             if (completionPanel != null)
                 StartCoroutine(ShowCompletionUI());
 
-            // 3. World event
+            
             if (worldEventAnimator != null)
             {
                 yield return new WaitForSeconds(worldEventDelay);
                 worldEventAnimator.SetTrigger(worldEventTrigger);
             }
 
-            // 4. Auto-close puzzle
+            
             yield return new WaitForSeconds(autoCloseDelay);
             interactionTrigger?.ForceClose();
         }
 
-        // ─────────────────────────────────────────────
-        // Glow
-        // ─────────────────────────────────────────────
+        
+        
+        
 
         private IEnumerator GlowFrame()
         {
-            Material mat = frameRenderer.material; // instance
+            Material mat = frameRenderer.material; 
             mat.EnableKeyword("_EMISSION");
 
             float elapsed = 0f;
@@ -126,7 +126,7 @@ namespace Puzzle
                 yield return null;
             }
 
-            // Pulse a few times
+            
             for (int i = 0; i < 3; i++)
             {
                 yield return PulseGlow(glowIntensity, glowIntensity * 0.3f, 0.4f);
@@ -148,9 +148,9 @@ namespace Puzzle
             }
         }
 
-        // ─────────────────────────────────────────────
-        // UI
-        // ─────────────────────────────────────────────
+        
+        
+        
 
         private IEnumerator ShowCompletionUI()
         {
@@ -161,7 +161,7 @@ namespace Puzzle
             completionPanel.SetActive(true);
             UpdateCompletionUiPlacement(true);
 
-            // Fade in
+            
             if (panelCanvasGroup != null)
             {
                 panelCanvasGroup.alpha = 0f;
@@ -177,7 +177,7 @@ namespace Puzzle
 
             yield return new WaitForSeconds(panelDisplayDuration);
 
-            // Fade out
+            
             if (panelCanvasGroup != null)
             {
                 float elapsed = 0f;

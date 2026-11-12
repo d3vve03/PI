@@ -5,7 +5,7 @@ using UnityEngine.XR.Interaction.Toolkit;
 public class CardSocketPuzzle : MonoBehaviour
 {
     [Header("Sockets")]
-    [SerializeField] private UnityEngine.XR.Interaction.Toolkit.Interactors.XRSocketInteractor[] sockets; // arrasta os 4 CartaSocket aqui
+    [SerializeField] private UnityEngine.XR.Interaction.Toolkit.Interactors.XRSocketInteractor[] sockets; 
 
     [Header("Evento de Conclusão")]
     public UnityEvent onPuzzleCompleted;
@@ -28,11 +28,11 @@ public class CardSocketPuzzle : MonoBehaviour
     {
         if (puzzleCompleted) return;
 
-        // Verifica se todos os sockets têm uma carta
+        
         foreach (var socket in sockets)
         {
             if (!socket.hasSelection)
-                return; // ainda falta pelo menos um
+                return; 
         }
 
         puzzleCompleted = true;

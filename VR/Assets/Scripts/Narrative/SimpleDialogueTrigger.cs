@@ -46,6 +46,8 @@ namespace MuseumGame.Narrative
         public bool requirePlayerTrigger = true;
         public Key keyboardInteractKey = Key.G;
         public float keyboardActivationDistance = 5f;
+        public float xrActivationDistance;
+        public bool interactionAllowed = true;
         public bool oneShot = true;
 
         [Header("Room")]
@@ -75,20 +77,26 @@ namespace MuseumGame.Narrative
             if (dialoguePanel != null)
                 dialoguePanel.SetActive(false);
 
-            // Regista os eventos XR
+            
             XRSimpleInteractable interactable = GetComponent<XRSimpleInteractable>();
             if (interactable == null)
                 interactable = gameObject.AddComponent<XRSimpleInteractable>();
             interactable.selectEntered.AddListener(OnXRInteract);
         }
 
-        // Callback do XR: laser ou toque direto no interactable.
+        
         private void OnXRInteract(SelectEnterEventArgs args)
         {
             Debug.Log($"[SimpleDialogueTrigger] OnXRInteract triggered by VR Laser on {gameObject.name}!");
+
+            if (!interactionAllowed && !dialogueOpen)
+                return;
+
+            if (xrActivationDistance > 0f && !IsPlayerWithinDistance(xrActivationDistance))
+                return;
             
-            // VR FIX: Ignore the 'playerInside' trigger zone requirement. 
-            // If the player aimed their laser and clicked, they intend to interact.
+            
+            
             if (!dialogueOpen) BeginDialogue();
             else AdvanceDialogue();
         }
@@ -108,7 +116,7 @@ namespace MuseumGame.Narrative
                                    Keyboard.current != null &&
                                    Keyboard.current[keyboardInteractKey].wasPressedThisFrame;
 
-            if (keyboardPressed && (dialogueOpen || canInteract))
+            if (keyboardPressed && (dialogueOpen || (interactionAllowed && canInteract)))
             {
                 if (!dialogueOpen)
                     BeginDialogue();
@@ -278,7 +286,7 @@ namespace MuseumGame.Narrative
                 GameObject panel = GameObject.Find("DialoguePanel");
                 if (panel == null)
                 {
-                    // CRITICAL FIX: The VR Scene doesn't have a Dialogue Canvas. We must build one from scratch.
+                    
                     GameObject canvasObj = new GameObject("VR_DialogueCanvas");
                     Canvas canvas = canvasObj.AddComponent<Canvas>();
                     canvas.renderMode = RenderMode.WorldSpace;
@@ -473,19 +481,21 @@ namespace MuseumGame.Narrative
 
         private bool CanInteractWithPlayer()
         {
-            return !requirePlayerTrigger || playerInside || IsPlayerCloseEnoughForKeyboard();
+            return interactionAllowed && (!requirePlayerTrigger || playerInside || IsPlayerCloseEnoughForKeyboard());
         }
 
         private bool IsPlayerCloseEnoughForKeyboard()
         {
-            if (keyboardActivationDistance <= 0f)
+            return IsPlayerWithinDistance(keyboardActivationDistance);
+        }
+
+        private bool IsPlayerWithinDistance(float distance)
+        {
+            if (distance <= 0f)
                 return false;
 
             Transform target = ResolvePlayerTransform();
-            if (target == null)
-                return false;
-
-            return Vector3.Distance(target.position, transform.position) <= keyboardActivationDistance;
+            return target != null && Vector3.Distance(target.position, transform.position) <= distance;
         }
 
         private Transform ResolvePlayerTransform()

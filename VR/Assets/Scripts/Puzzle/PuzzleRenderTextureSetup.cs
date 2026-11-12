@@ -28,7 +28,7 @@ namespace Puzzle
         [Tooltip("The puzzle camera must be Orthographic. This sets its orthographic size automatically.")]
         public bool autoSetOrthographicSize = true;
 
-        // ─────────────────────────────────────────────
+        
 
         private void Start()
         {
@@ -40,12 +40,12 @@ namespace Puzzle
         {
             if (frameRenderer == null || renderTexture == null) return;
 
-            // Get or duplicate the material (avoid modifying shared assets)
+            
             Material mat = frameRenderer.materials[materialIndex];
-            mat = new Material(mat); // instance copy
+            mat = new Material(mat); 
             mat.SetTexture(texturePropertyName, renderTexture);
 
-            // Apply back
+            
             var mats = frameRenderer.materials;
             mats[materialIndex] = mat;
             frameRenderer.materials = mats;
@@ -59,7 +59,7 @@ namespace Puzzle
 
             if (autoSetOrthographicSize)
             {
-                // orthographicSize = half the vertical extent
+                
                 float aspectRatio = (renderTexture != null)
                     ? (float)renderTexture.width / renderTexture.height
                     : puzzleCamera.aspect;
@@ -68,7 +68,7 @@ namespace Puzzle
                 puzzleCamera.orthographicSize = halfH;
             }
 
-            // Position puzzle camera directly facing the puzzle area (local Z-axis of frame)
+            
             if (PuzzleManager.Instance != null && PuzzleManager.Instance.frameTransform != null)
             {
                 Transform frame = PuzzleManager.Instance.frameTransform;
@@ -77,9 +77,9 @@ namespace Puzzle
             }
         }
 
-        // ─────────────────────────────────────────────
-        // Called externally when puzzle starts (optional hook)
-        // ─────────────────────────────────────────────
+        
+        
+        
 
         public void EnablePuzzleCamera(bool enable)
         {
