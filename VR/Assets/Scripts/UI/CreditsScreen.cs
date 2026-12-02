@@ -1,7 +1,10 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using Unity.XR.CoreUtils;
+using UnityEngine.XR.Interaction.Toolkit.Locomotion;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 
 namespace MuseumGame.UI
@@ -24,34 +27,40 @@ namespace MuseumGame.UI
             "Maria van Zeller",
             "Mariana Magalhães"
         };
-        public string[] acknowledgements = null;
         public string closingMessage = "";
 
         [Header("Logos")]
         public Sprite[] logos;
-        public float logoHeight = 88f;
-        public float logoSpacing = 36f;
-        public float logoMaxWidth = 220f;
+        public float logoHeight = 80f;
+        public float logoSpacing = 32f;
+        public float logoMaxWidth = 200f;
+
+        [Header("Scenes")]
+        public string continueSceneName = "LanguageSelection";
+        public string restartSceneName = "BasicScene";
 
         [Header("Placement")]
-        public float distance = 1.35f;
-        public float followSpeed = 10f;
-        public bool keepInFrontOfCamera = true;
-
-        [Header("Interaction")]
-        public bool allowDismiss = true;
-        public Key dismissKey = Key.Escape;
+        public float distance = 1.45f;
 
         [Header("Look")]
-        public Color panelColor = new Color(0.018f, 0.022f, 0.032f, 0.97f);
-        public Color titleColor = new Color(0.96f, 0.84f, 0.56f, 1f);
-        public Color subtitleColor = new Color(0.75f, 0.8f, 0.88f, 1f);
-        public Color headingColor = new Color(0.95f, 0.68f, 0.22f, 1f);
-        public Color bodyColor = new Color(0.94f, 0.95f, 0.97f, 1f);
-        public Color mutedColor = new Color(0.68f, 0.72f, 0.8f, 1f);
+        public Color panelColor = new Color(0.91f, 0.85f, 0.76f, 0.98f);
+        public Color titleColor = new Color(0.29f, 0.17f, 0.11f, 1f);
+        public Color subtitleColor = new Color(0.22f, 0.15f, 0.11f, 1f);
+        public Color headingColor = new Color(0.43f, 0.28f, 0.18f, 1f);
+        public Color bodyColor = new Color(0.22f, 0.15f, 0.11f, 1f);
+        public Color mutedColor = new Color(0.38f, 0.25f, 0.17f, 1f);
+        public Color buttonColor = new Color(0.78f, 0.68f, 0.56f, 1f);
+        public Color buttonTextColor = new Color(0.22f, 0.15f, 0.11f, 1f);
 
-        private const float CanvasWidth = 1400f;
-        private const float CanvasHeight = 1200f;
+        private const float CanvasWidth = 1100f;
+        private const float CanvasHeight = 960f;
+
+        private const int TitleSize = 54;
+        private const int LabelSize = 32;
+        private const int HeadingSize = 30;
+        private const int BodySize = 23;
+        private const int ClosingSize = 23;
+        private const int ButtonSize = 30;
 
         private Canvas canvas;
         private bool built;
@@ -60,51 +69,11 @@ namespace MuseumGame.UI
         private static bool English => MuseumLanguagePreference.Current == MuseumLanguage.English;
         private static string Loc(string portuguese, string english) => English ? english : portuguese;
 
-        public static CreditsScreen EnsureExists()
+        void Start()
         {
-            CreditsScreen found = FindFirstObjectByType<CreditsScreen>();
-            if (found != null)
-                return found;
-
-            GameObject host = new GameObject("VR_CreditsScreen");
-            if (Application.isPlaying)
-                DontDestroyOnLoad(host);
-
-            return host.AddComponent<CreditsScreen>();
-        }
-
-        public void Configure(string[] team, string[] supervisorNames, Sprite[] logoSprites)
-        {
-            bool changed = false;
-
-            if (team != null && team.Length > 0)
-            {
-                teamMembers = team;
-                changed = true;
-            }
-
-            if (supervisorNames != null && supervisorNames.Length > 0)
-            {
-                supervisors = supervisorNames;
-                changed = true;
-            }
-
-            if (logoSprites != null)
-            {
-                logos = logoSprites;
-                changed = true;
-            }
-
-            if (!changed || canvas == null)
-                return;
-
-            bool wasVisible = visible;
-            Destroy(canvas.gameObject);
-            canvas = null;
-            built = false;
-
-            if (wasVisible)
-                Show();
+            CleanupPersistentGameObjects();
+            FreezePlayer();
+            Show();
         }
 
         void Update()
@@ -112,17 +81,19 @@ namespace MuseumGame.UI
             if (!visible)
                 return;
 
-            if (allowDismiss &&
-                dismissKey != Key.None &&
-                Keyboard.current != null &&
-                Keyboard.current[dismissKey].wasPressedThisFrame)
-            {
-                Hide();
+            if (Keyboard.current == null)
                 return;
-            }
 
-            if (keepInFrontOfCamera)
-                PlaceInFrontOfCamera(false);
+            if (Keyboard.current.digit1Key.wasPressedThisFrame || Keyboard.current.numpad1Key.wasPressedThisFrame)
+                ContinueToMenu();
+            else if (Keyboard.current.digit2Key.wasPressedThisFrame || Keyboard.current.numpad2Key.wasPressedThisFrame)
+                RestartGame();
+            else if (Keyboard.current.digit3Key.wasPressedThisFrame || Keyboard.current.numpad3Key.wasPressedThisFrame)
+                ExitGame();
+            else if (Keyboard.current.escapeKey.wasPressedThisFrame
+                || Keyboard.current.enterKey.wasPressedThisFrame
+                || Keyboard.current.numpadEnterKey.wasPressedThisFrame)
+                ContinueToMenu();
         }
 
         public void Show()
@@ -134,7 +105,6 @@ namespace MuseumGame.UI
 
             visible = true;
             canvas.gameObject.SetActive(true);
-            PlaceInFrontOfCamera(true);
         }
 
         public void Hide()
@@ -145,22 +115,48 @@ namespace MuseumGame.UI
                 canvas.gameObject.SetActive(false);
         }
 
-        private void PlaceInFrontOfCamera(bool instant)
+        public void ContinueToMenu()
         {
-            if (canvas == null)
+            if (string.IsNullOrWhiteSpace(continueSceneName))
+            {
+                Hide();
+                return;
+            }
+
+            SceneManager.LoadScene(continueSceneName);
+        }
+
+        public void RestartGame()
+        {
+            SceneManager.LoadScene(restartSceneName);
+        }
+
+        public void ExitGame()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        private static void CleanupPersistentGameObjects()
+        {
+            if (MuseumHud.Instance != null)
+                Destroy(MuseumHud.Instance.gameObject);
+
+            if (MuseumGameManager.Instance != null)
+                Destroy(MuseumGameManager.Instance.gameObject);
+        }
+
+        private static void FreezePlayer()
+        {
+            XROrigin origin = FindFirstObjectByType<XROrigin>();
+            if (origin == null)
                 return;
 
-            if (canvas.worldCamera == null)
-                canvas.worldCamera = VRUiPlacement.ResolveCamera();
-
-            VRUiPlacement.ConfigureWorldSpaceCanvas(canvas, new Vector2(CanvasWidth, CanvasHeight), 0.0007f, 310);
-            VRUiPlacement.PlaceInFrontOfCamera(
-                canvas.transform,
-                distance,
-                Vector2.zero,
-                followSpeed,
-                instant,
-                avoidGeometry: false);
+            foreach (LocomotionProvider provider in origin.GetComponentsInChildren<LocomotionProvider>(true))
+                provider.enabled = false;
         }
 
         private void Build()
@@ -170,22 +166,30 @@ namespace MuseumGame.UI
 
             EnsureEventSystem();
 
+            Camera viewCamera = VRUiPlacement.ResolveCamera();
+            if (viewCamera == null)
+            {
+                Debug.LogError("[CreditsScreen] The Credits scene needs a camera. Add an XR Origin to the scene.", this);
+                return;
+            }
+
             GameObject canvasObject = new GameObject(
                 "CreditsCanvas",
                 typeof(RectTransform),
                 typeof(Canvas),
+                typeof(GraphicRaycaster),
                 typeof(TrackedDeviceGraphicRaycaster));
 
-            canvasObject.transform.SetParent(transform, false);
             canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
-            canvas.worldCamera = VRUiPlacement.ResolveCamera();
-            canvas.overrideSorting = true;
-            canvas.sortingOrder = 310;
+            canvas.worldCamera = viewCamera;
 
             RectTransform canvasRect = canvasObject.GetComponent<RectTransform>();
             canvasRect.sizeDelta = new Vector2(CanvasWidth, CanvasHeight);
-            canvasRect.localScale = Vector3.one * 0.0007f;
+            canvasRect.localScale = Vector3.one * 0.001f;
+            canvasRect.SetParent(viewCamera.transform, false);
+            canvasRect.localPosition = new Vector3(0f, 0f, distance);
+            canvasRect.localRotation = Quaternion.identity;
 
             GameObject panel = CreateRectObject("CreditsPanel", canvasRect);
             Stretch(panel.GetComponent<RectTransform>());
@@ -193,164 +197,143 @@ namespace MuseumGame.UI
             Image panelImage = panel.AddComponent<Image>();
             panelImage.color = panelColor;
 
-            Outline panelOutline = panel.AddComponent<Outline>();
-            panelOutline.effectColor = new Color(0f, 0f, 0f, 0.55f);
-            panelOutline.effectDistance = new Vector2(3f, -3f);
-
-            CreateImage(panel.transform, "TopAccent", headingColor, new Vector2(0f, 0f), new Vector2(CanvasWidth, 6f));
-            CreateImage(panel.transform, "BottomAccent", headingColor, new Vector2(0f, CanvasHeight - 6f), new Vector2(CanvasWidth, 6f));
-
-            Text titleText = CreateText(
-                panel.transform,
-                "Title",
-                title,
-                50,
-                FontStyle.Bold,
-                titleColor,
-                TextAnchor.MiddleCenter,
-                44f,
-                new Vector2(1180f, 80f));
-
-            AddShadow(titleText, new Color(0f, 0f, 0f, 0.45f), new Vector2(0f, -4f));
+            string header = string.IsNullOrWhiteSpace(museumName)
+                ? title
+                : $"{title}\n{museumName}";
 
             CreateText(
                 panel.transform,
-                "MuseumName",
-                museumName,
-                21,
+                "Title",
+                header,
+                TitleSize,
                 FontStyle.Normal,
-                subtitleColor,
+                titleColor,
                 TextAnchor.MiddleCenter,
-                112f,
-                new Vector2(1180f, 36f));
-
-            CreateImage(panel.transform, "HeaderDivider", new Color(headingColor.r, headingColor.g, headingColor.b, 0.55f),
-                new Vector2(260f, 158f), new Vector2(880f, 2f));
+                24f,
+                new Vector2(980f, 132f));
 
             CreateText(
                 panel.transform,
                 "CreditsLabel",
                 Loc("CRÉDITOS", "CREDITS"),
-                23,
-                FontStyle.Bold,
-                headingColor,
+                LabelSize,
+                FontStyle.Normal,
+                subtitleColor,
                 TextAnchor.MiddleCenter,
-                182f,
-                new Vector2(1180f, 36f));
+                158f,
+                new Vector2(980f, 40f));
+
+            CreateImage(
+                panel.transform,
+                "HeaderDivider",
+                new Color(headingColor.r, headingColor.g, headingColor.b, 0.35f),
+                new Vector2(140f, 204f),
+                new Vector2(820f, 2f));
 
             CreateText(
                 panel.transform,
                 "TeamHeading",
                 Loc("EQUIPA", "TEAM"),
-                17,
+                HeadingSize,
                 FontStyle.Bold,
                 mutedColor,
                 TextAnchor.MiddleCenter,
-                240f,
-                new Vector2(1180f, 30f));
+                271f,
+                new Vector2(980f, 36f));
 
-            Text teamText = CreateText(
+            int teamCount = teamMembers?.Length ?? 0;
+            int teamLeftCount = Mathf.CeilToInt(teamCount * 0.5f);
+
+            Text teamLeft = CreateText(
                 panel.transform,
-                "TeamMembers",
-                string.Join("\n", teamMembers),
-                34,
+                "TeamMembersLeft",
+                JoinRange(teamMembers, 0, teamLeftCount),
+                BodySize,
                 FontStyle.Normal,
                 bodyColor,
                 TextAnchor.UpperCenter,
-                274f,
-                new Vector2(1180f, 176f));
-            teamText.lineSpacing = 1.15f;
+                319f,
+                new Vector2(460f, 80f),
+                -110f);
+            teamLeft.lineSpacing = 1.1f;
+
+            Text teamRight = CreateText(
+                panel.transform,
+                "TeamMembersRight",
+                JoinRange(teamMembers, teamLeftCount, teamCount),
+                BodySize,
+                FontStyle.Normal,
+                bodyColor,
+                TextAnchor.UpperCenter,
+                319f,
+                new Vector2(460f, 80f),
+                110f);
+            teamRight.lineSpacing = 1.1f;
 
             CreateText(
                 panel.transform,
                 "OrientationHeading",
                 Loc("PROFESSORES ORIENTADORES", "SUPERVISING PROFESSORS"),
-                17,
+                HeadingSize,
                 FontStyle.Bold,
                 mutedColor,
                 TextAnchor.MiddleCenter,
-                492f,
-                new Vector2(1180f, 30f));
+                425f,
+                new Vector2(980f, 36f));
 
             Text supervisorsText = CreateText(
                 panel.transform,
                 "Supervisors",
                 string.Join("\n", supervisors),
-                20,
+                BodySize,
                 FontStyle.Normal,
                 bodyColor,
                 TextAnchor.UpperCenter,
-                528f,
-                new Vector2(1180f, 112f));
-            supervisorsText.lineSpacing = 1.12f;
-
-            CreateText(
-                panel.transform,
-                "ThanksHeading",
-                Loc("AGRADECIMENTOS", "ACKNOWLEDGEMENTS"),
-                17,
-                FontStyle.Bold,
-                mutedColor,
-                TextAnchor.MiddleCenter,
-                710f,
-                new Vector2(1180f, 30f));
-
-            Text acknowledgementText = CreateText(
-                panel.transform,
-                "Acknowledgements",
-                string.Join("\n", ResolveAcknowledgements()),
-                20,
-                FontStyle.Normal,
-                subtitleColor,
-                TextAnchor.UpperCenter,
-                744f,
-                new Vector2(1180f, 64f));
-            acknowledgementText.lineSpacing = 1.1f;
+                473f,
+                new Vector2(980f, 120f));
+            supervisorsText.lineSpacing = 1.1f;
 
             string message = string.IsNullOrWhiteSpace(closingMessage)
                 ? Loc("Obrigado por jogar.", "Thank you for playing.")
                 : closingMessage;
 
-            Text closingText = CreateText(
+            CreateText(
                 panel.transform,
                 "ClosingMessage",
                 message,
-                28,
+                ClosingSize,
                 FontStyle.Italic,
                 titleColor,
                 TextAnchor.MiddleCenter,
-                844f,
-                new Vector2(1180f, 48f));
-            AddShadow(closingText, new Color(0f, 0f, 0f, 0.4f), new Vector2(0f, -3f));
+                609f,
+                new Vector2(980f, 40f));
 
             BuildLogoRow(panel.transform);
 
-            CreateImage(panel.transform, "FooterDivider", new Color(headingColor.r, headingColor.g, headingColor.b, 0.4f),
-                new Vector2(430f, 1052f), new Vector2(540f, 2f));
+            CreateImage(
+                panel.transform,
+                "FooterDivider",
+                new Color(headingColor.r, headingColor.g, headingColor.b, 0.35f),
+                new Vector2(140f, 832f),
+                new Vector2(820f, 2f));
 
-            if (allowDismiss)
-                CreateDismissButton(panel.transform);
+            CreateActionButtons(panel.transform);
 
             built = true;
             canvasObject.SetActive(false);
         }
 
-        private string[] ResolveAcknowledgements()
+        private static string JoinRange(string[] values, int start, int end)
         {
-            if (acknowledgements != null && acknowledgements.Length > 0)
-                return acknowledgements;
+            if (values == null || values.Length == 0)
+                return string.Empty;
 
-            return English
-                ? new[]
-                {
-                    "Museu Nacional Soares dos Reis",
-                    "To everyone who made this experience possible."
-                }
-                : new[]
-                {
-                    "Museu Nacional Soares dos Reis",
-                    "A todos os que tornaram esta experiência possível."
-                };
+            start = Mathf.Clamp(start, 0, values.Length);
+            end = Mathf.Clamp(end, start, values.Length);
+
+            return end <= start
+                ? string.Empty
+                : string.Join("\n", values, start, end - start);
         }
 
         private void BuildLogoRow(Transform parent)
@@ -389,7 +372,7 @@ namespace MuseumGame.UI
                 rect.anchorMin = new Vector2(0.5f, 1f);
                 rect.anchorMax = new Vector2(0.5f, 1f);
                 rect.pivot = new Vector2(0.5f, 1f);
-                rect.anchoredPosition = new Vector2(cursor + width * 0.5f, -932f);
+                rect.anchoredPosition = new Vector2(cursor + width * 0.5f, -685f);
                 rect.sizeDelta = new Vector2(width, logoHeight);
 
                 Image image = logoObject.AddComponent<Image>();
@@ -401,43 +384,53 @@ namespace MuseumGame.UI
             }
         }
 
-        private void CreateDismissButton(Transform parent)
+        private void CreateActionButtons(Transform parent)
         {
-            GameObject buttonObject = CreateRectObject("DismissButton", parent);
+            CreateActionButton(parent, "ContinueButton", Loc("Continuar", "Continue"), ContinueToMenu, -324f);
+            CreateActionButton(parent, "RestartButton", Loc("Jogar de novo", "Play again"), RestartGame, 0f);
+            CreateActionButton(parent, "ExitButton", Loc("Sair", "Exit"), ExitGame, 324f);
+        }
+
+        private void CreateActionButton(
+            Transform parent,
+            string objectName,
+            string label,
+            UnityEngine.Events.UnityAction action,
+            float x)
+        {
+            GameObject buttonObject = new GameObject(
+                objectName,
+                typeof(RectTransform),
+                typeof(Image),
+                typeof(Button));
+            buttonObject.transform.SetParent(parent, false);
+
             RectTransform rect = buttonObject.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(0.5f, 1f);
             rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, -1074f);
-            rect.sizeDelta = new Vector2(300f, 60f);
+            rect.anchoredPosition = new Vector2(x, -848f);
+            rect.sizeDelta = new Vector2(300f, 76f);
 
-            Image image = buttonObject.AddComponent<Image>();
-            image.color = new Color(headingColor.r, headingColor.g, headingColor.b, 0.92f);
+            Image image = buttonObject.GetComponent<Image>();
+            image.color = buttonColor;
 
-            Button button = buttonObject.AddComponent<Button>();
+            Button button = buttonObject.GetComponent<Button>();
             button.targetGraphic = image;
-            button.onClick.AddListener(Hide);
+            button.onClick.AddListener(action);
 
-            ColorBlock colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1f, 0.96f, 0.88f, 1f);
-            colors.pressedColor = new Color(0.85f, 0.72f, 0.5f, 1f);
-            colors.selectedColor = colors.highlightedColor;
-            colors.fadeDuration = 0.08f;
-            button.colors = colors;
-
-            Text label = CreateText(
+            Text text = CreateText(
                 buttonObject.transform,
                 "Label",
-                Loc("Continuar", "Continue"),
-                22,
-                FontStyle.Bold,
-                new Color(0.11f, 0.08f, 0.04f, 1f),
+                label,
+                ButtonSize,
+                FontStyle.Normal,
+                buttonTextColor,
                 TextAnchor.MiddleCenter,
                 0f,
-                new Vector2(300f, 60f));
+                new Vector2(300f, 76f));
 
-            RectTransform labelRect = label.GetComponent<RectTransform>();
+            RectTransform labelRect = text.GetComponent<RectTransform>();
             labelRect.anchorMin = Vector2.zero;
             labelRect.anchorMax = Vector2.one;
             labelRect.pivot = new Vector2(0.5f, 0.5f);
@@ -478,14 +471,15 @@ namespace MuseumGame.UI
             Color color,
             TextAnchor alignment,
             float top,
-            Vector2 size)
+            Vector2 size,
+            float x = 0f)
         {
             GameObject textObject = CreateRectObject(name, parent);
             RectTransform rect = textObject.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(0.5f, 1f);
             rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 1f);
-            rect.anchoredPosition = new Vector2(0f, -top);
+            rect.anchoredPosition = new Vector2(x, -top);
             rect.sizeDelta = size;
 
             Text text = textObject.AddComponent<Text>();
@@ -501,16 +495,6 @@ namespace MuseumGame.UI
             return text;
         }
 
-        private static void AddShadow(Text text, Color color, Vector2 distance)
-        {
-            if (text == null)
-                return;
-
-            Shadow shadow = text.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = color;
-            shadow.effectDistance = distance;
-        }
-
         private static void Stretch(RectTransform rect)
         {
             if (rect == null)
@@ -524,11 +508,27 @@ namespace MuseumGame.UI
 
         private static void EnsureEventSystem()
         {
-            if (FindFirstObjectByType<EventSystem>() != null)
-                return;
+            EventSystem eventSystem = FindFirstObjectByType<EventSystem>();
+            if (eventSystem == null)
+            {
+                GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem), typeof(XRUIInputModule));
+                eventSystem = eventSystemObject.GetComponent<EventSystem>();
+            }
 
-            GameObject eventSystemObject = new GameObject("EventSystem", typeof(EventSystem), typeof(XRUIInputModule));
-            eventSystemObject.GetComponent<XRUIInputModule>().enableXRInput = true;
+            XRUIInputModule inputModule = eventSystem.GetComponent<XRUIInputModule>();
+            if (inputModule == null)
+            {
+                BaseInputModule existingModule = eventSystem.currentInputModule;
+                if (existingModule != null)
+                    Destroy(existingModule);
+
+                inputModule = eventSystem.gameObject.AddComponent<XRUIInputModule>();
+            }
+
+            inputModule.enableXRInput = true;
+            inputModule.enableMouseInput = true;
+            inputModule.enableGamepadInput = true;
+            inputModule.enableBuiltinActionsAsFallback = true;
         }
     }
 }

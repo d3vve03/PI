@@ -17,6 +17,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/ChurchScene.unity
     guid: 376b7f5d623d46e4aafb05a57d1ce847
+  - enabled: 1
+    path: Assets/Scenes/Credits.unity
+    guid: 0f5e5599343643e39936799ef4c26f86
   m_configObjects:
     Unity.XR.Oculus.Settings: {fileID: 11400000, guid: bfa1182bd221b4ca89619141f66f1260, type: 2}
     Unity.XR.WindowsMR.Settings: {fileID: 11400000, guid: dc5a169419fa04987b057f65238cf3ba, type: 2}

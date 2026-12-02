@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 using MuseumGame;
-using MuseumGame.UI;
 using Puzzle;
 
 namespace MuseumGame.Narrative
@@ -44,21 +44,7 @@ namespace MuseumGame.Narrative
         public bool startDialogueAutomatically;
 
         [Header("Credits")]
-        public CreditsScreen creditsScreen;
-        public string[] creditsTeamMembers =
-        {
-            "Ana Sousa",
-            "Arthur Teixeira",
-            "Gustavo Teixeira",
-            "João Silva"
-        };
-        public string[] creditsSupervisors =
-        {
-            "António Fernando Vasconcelos Cunha Castro Coelho",
-            "Maria van Zeller de Macedo de Oliveira e Sousa",
-            "Mariana Oliveira Magalhães"
-        };
-        public Sprite[] creditsLogos;
+        public string creditsSceneName = "Credits";
 
         [Header("Events")]
         public UnityEvent onIntroStarted;
@@ -91,8 +77,6 @@ namespace MuseumGame.Narrative
                 MuseumGameManager.Instance.ResetProgress();
 
             lobbyRoom?.ActivateRoom();
-
-            creditsScreen?.Hide();
 
             if (MuseumGameManager.Instance != null)
                 MuseumGameManager.Instance.SetObjective(MuseumHudMessages.IntroObjective);
@@ -194,19 +178,14 @@ namespace MuseumGame.Narrative
             MuseumGameManager.Instance?.SetObjective(MuseumHudMessages.Finished);
             MuseumHud.EnsureExists()?.SetStatus(MuseumHudMessages.Finished);
 
-            if (creditsScreen == null)
-                creditsScreen = CreditsScreen.EnsureExists();
+            if (MuseumHud.Instance != null)
+                MuseumHud.Instance.gameObject.SetActive(false);
 
-            creditsScreen?.Show();
+            SceneManager.LoadScene(creditsSceneName);
         }
 
         private void ResolveReferences()
         {
-            if (creditsScreen == null)
-                creditsScreen = CreditsScreen.EnsureExists();
-
-            creditsScreen.Configure(creditsTeamMembers, creditsSupervisors, creditsLogos);
-
             if (lobbyRoom == null)
             {
                 GameObject lobbyRoomObject = GameObject.Find("LobbyRoom");

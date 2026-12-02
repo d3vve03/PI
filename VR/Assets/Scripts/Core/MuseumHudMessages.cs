@@ -39,8 +39,8 @@ namespace MuseumGame
         public static string AfterIntroObjective => Text("Recupera a primeira placa na Sala da Reconstrução.", "Recover the first plaque in the Reconstruction Room.");
         public static string Room2Objective => Text("Resolve o puzzle e coloca as cartas no sítio para recuperar a placa desaparecida.", "Solve the puzzle and place the cards in their slots to recover the missing plaque.");
         public static string Room2CardsHint => Text("Aponta para uma carta e mantém Grip premido para a pegar. Larga-a no espaço correspondente.", "Point at a card and hold Grip to pick it up. Drop it in the matching slot.");
-        public static string PaintingPuzzleEnterPrompt => Text("Prime B/Y ou Menu para abrir o puzzle.", "Press B/Y or Menu to open the puzzle.");
-        public static string PaintingPuzzleExitPrompt => Text("Prime B/Y ou Menu para fechar o puzzle.", "Press B/Y or Menu to close the puzzle.");
+        public static string PaintingPuzzleEnterPrompt => Text("Prime B/Y para abrir o puzzle.", "Press B/Y to open the puzzle.");
+        public static string PaintingPuzzleExitPrompt => Text("Prime B/Y para fechar o puzzle.", "Press B/Y to close the puzzle.");
         public static string PaintingPuzzleDragHint => Text("Mantém o gatilho premido para arrastar as peças.", "Hold the trigger to drag the pieces.");
         public static string PaintingRestored => Text("Quadro restaurado!", "Painting restored!");
 

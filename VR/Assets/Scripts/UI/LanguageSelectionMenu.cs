@@ -55,7 +55,7 @@ namespace MuseumGame.UI
 
             EnsureEventSystem();
 
-            GameObject canvasObject = new GameObject("LanguageSelectionCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(TrackedDeviceGraphicRaycaster));
+            GameObject canvasObject = new GameObject("LanguageSelectionCanvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster), typeof(TrackedDeviceGraphicRaycaster));
             Canvas canvas = canvasObject.GetComponent<Canvas>();
             canvas.renderMode = RenderMode.WorldSpace;
             canvas.worldCamera = menuCamera;
