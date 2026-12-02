@@ -44,6 +44,7 @@ Antes de carregar o museu, a cena `LanguageSelection` apresenta as opções **Po
 | Ao completar a coleção                     | Feedback temporário     | “As quatro peças foram recuperadas. Fala com D. Pedro.”                                                                                                                       |
 | Ao interagir com D. Pedro após a coleção   | Painel de diálogo       | “Obrigado por recuperares as placas perdidas.” e “Graças à tua ajuda, a coleção do Museu Soares dos Reis está completa.”                                                       |
 | Depois do agradecimento de D. Pedro        | Objetivo e feedback     | “Coleção restaurada. Obrigado pela tua ajuda!”                                                                                                                                |
+| Depois do agradecimento de D. Pedro        | Página de créditos      | Aparece à frente do jogador com a equipa, os professores orientadores, os agradecimentos, os logos e a mensagem “Obrigado por jogar.”. O botão “Continuar” (ou `Esc`) fecha a página. |
 
 O objetivo genérico — “Conclui o desafio desta sala para recuperar a placa perdida.” — só aparece numa sala sem objetivo próprio. Se o jogador tentar usar um portal antes de concluir a sala necessária, aparece “Ainda há uma sala por concluir antes de avançares.”
 
